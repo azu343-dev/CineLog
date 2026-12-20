@@ -2,8 +2,18 @@
 <html lang="ja" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CineLog - 映画・ドラマ・アニメ鑑賞記録</title>
+
+  <!-- PWA（スタンドアロン・アドレスバー非表示）設定 -->
+  <meta name="theme-color" content="#090c12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CINE LOG" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090c12'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='%23f5b041'/%3E%3Cpath d='M160 128v256M352 128v256M96 192h64m192 0h64M96 256h320M96 320h64m192 0h64M112 384h288a16 16 0 0016-16V144a16 16 0 00-16-16H112a16 16 0 00-16 16v224a16 16 0 0016 16z' fill='none' stroke='%23090c12' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090c12'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='%23f5b041'/%3E%3Cpath d='M160 128v256M352 128v256M96 192h64m192 0h64M96 256h320M96 320h64m192 0h64M112 384h288a16 16 0 0016-16V144a16 16 0 00-16-16H112a16 16 0 00-16 16v224a16 16 0 0016 16z' fill='none' stroke='%23090c12' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22CINE%20LOG%22%2C%22short_name%22%3A%22CINE%20LOG%22%2C%22start_url%22%3A%22https%3A%2F%2Fazu343-dev.github.io%2FCineLog%2F%22%2C%22scope%22%3A%22https%3A%2F%2Fazu343-dev.github.io%2FCineLog%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090c12%22%2C%22theme_color%22%3A%22%23090c12%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520512%2520512'%253E%253Crect%2520width%3D'512'%2520height%3D'512'%2520rx%3D'112'%2520fill%3D'%2523090c12'%2F%253E%253Crect%2520x%3D'36'%2520y%3D'36'%2520width%3D'440'%2520height%3D'440'%2520rx%3D'88'%2520fill%3D'%2523f5b041'%2F%253E%253Cpath%2520d%3D'M160%2520128v256M352%2520128v256M96%2520192h64m192%25200h64M96%2520256h320M96%2520320h64m192%25200h64M112%2520384h288a16%252016%25200%25200016-16V144a16%252016%25200%252000-16-16H112a16%252016%25200%252000-16%252016v224a16%252016%25200%25200016%252016z'%2520fill%3D'none'%2520stroke%3D'%2523090c12'%2520stroke-width%3D'30'%2520stroke-linecap%3D'round'%2520stroke-linejoin%3D'round'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
 
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -269,6 +279,15 @@
             <option value="all">すべてのジャンル</option>
           </select>
 
+          <!-- 製作国フィルター -->
+          <select
+            id="country-filter"
+            onchange="renderMovies()"
+            class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer"
+          >
+            <option value="all">すべての製作国</option>
+          </select>
+
           <!-- おすすめのみトグル -->
           <button
             id="rec-filter-btn"
@@ -519,11 +538,15 @@
               <span id="auto-fetch-text">情報を自動検索</span>
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">タイトルを入力して「情報を自動検索」を押すと、ポスター・公開年・監督・俳優・あらすじを自動取得します（後からすべて手動編集できます）。</p>
-          <!-- 外部サイト参照リンク（Filmarks / 公式サイト / Wikipedia） -->
+          <p class="text-[11px] text-slate-400">タイトルを入力して「情報を自動検索」を押すと、ポスター・公開年・製作国・監督・俳優・あらすじを自動取得します（後からすべて手動編集できます）。</p>
+          <!-- 外部サイト参照リンク（Filmarks / TMDB / 公式サイト / Wikipedia） -->
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
             <button type="button" onclick="openExternalMovieLink('filmarks')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-amber-300 transition-colors">
               <span>Filmarksで検索</span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+            </button>
+            <button type="button" onclick="openExternalMovieLink('tmdb')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-sky-300 transition-colors">
+              <span>TMDBで検索</span>
               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
             </button>
             <button type="button" id="official-site-btn" onclick="openExternalMovieLink('official')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-slate-300 hover:text-white transition-colors">
@@ -719,6 +742,24 @@
           </div>
         </div>
 
+        <!-- 製作国タグ（自由追加可能） -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">製作国（複数選択・自由追加可）</label>
+          <div id="country-selector" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="custom-country-input"
+              placeholder="新しい国名を追加（例：スウェーデン）..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomCountry();}"
+              class="flex-1 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-theater-gold"
+            />
+            <button type="button" onclick="addCustomCountry()" class="px-3 py-1.5 rounded-xl bg-theater-card hover:bg-slate-800 border border-theater-border text-xs font-medium text-slate-200 transition-colors">
+              ＋ 追加
+            </button>
+          </div>
+        </div>
+
         <!-- おすすめ & お気に入りチェック -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="flex items-center gap-3 p-3 rounded-xl bg-theater-bg border border-theater-border cursor-pointer hover:border-emerald-500/50 transition-colors">
@@ -812,6 +853,10 @@
               <div id="detail-years-row" class="hidden flex items-center gap-2">
                 <span class="text-slate-400 w-20 shrink-0">公開/放送年</span>
                 <span id="detail-years" class="text-slate-200 font-medium"></span>
+              </div>
+              <div id="detail-countries-row" class="hidden flex items-start gap-2">
+                <span class="text-slate-400 w-20 shrink-0">製作国</span>
+                <span id="detail-countries" class="text-slate-200"></span>
               </div>
               <div id="detail-director-row" class="hidden flex items-start gap-2">
                 <span class="text-slate-400 w-20 shrink-0">監督</span>
@@ -1096,6 +1141,7 @@
     // ==========================================
     const STORAGE_KEY = 'cinelog_movies_v1';
     const GENRES_STORAGE_KEY = 'cinelog_genres_v1';
+    const COUNTRIES_STORAGE_KEY = 'cinelog_countries_v1';
     const VIEW_MODE_STORAGE_KEY = 'cinelog_view_mode_v1';
     const TMDB_KEY_STORAGE = 'cinelog_tmdb_api_key';
 
@@ -1103,6 +1149,23 @@
       'SF', 'アクション', 'ドラマ', 'ファンタジー', 'アニメ',
       'サスペンス', 'コメディ', 'ホラー', '恋愛', 'ドキュメンタリー', 'その他'
     ];
+
+    const DEFAULT_COUNTRIES = [
+      '日本', 'アメリカ', 'イギリス', 'フランス', '韓国',
+      '中国', '香港', '台湾', 'ドイツ', 'イタリア',
+      'スペイン', 'カナダ', 'オーストラリア', 'インド', 'その他'
+    ];
+
+    const ISO_TO_COUNTRY_JP = {
+      JP: '日本', US: 'アメリカ', GB: 'イギリス', FR: 'フランス', KR: '韓国',
+      CN: '中国', HK: '香港', TW: '台湾', DE: 'ドイツ', IT: 'イタリア',
+      ES: 'スペイン', CA: 'カナダ', AU: 'オーストラリア', IN: 'インド',
+      SE: 'スウェーデン', DK: 'デンマーク', NO: 'ノルウェー', FI: 'フィンランド',
+      RU: 'ロシア', MX: 'メキシコ', BR: 'ブラジル', NZ: 'ニュージーランド',
+      IE: 'アイルランド', BE: 'ベルギー', NL: 'オランダ', CH: 'スイス',
+      AT: 'オーストリア', PL: 'ポーランド', TH: 'タイ', ID: 'インドネシア',
+      PH: 'フィリピン', IR: 'イラン'
+    };
 
     const FORMAT_OPTIONS = [
       '通常', 'IMAX', 'Dolby Cinema', 'Dolby Atmos', '4DX', 'MX4D', 'ScreenX', '字幕', '吹替'
@@ -1127,6 +1190,7 @@
       { key: 'location', label: '劇場名・サービス名', hints: ['劇場', '映画館', '場所', 'サービス', 'location', 'theater', 'service'] },
       { key: 'formats', label: '上映フォーマット', hints: ['フォーマット', '上映', 'format'] },
       { key: 'genres', label: 'ジャンル', hints: ['ジャンル', 'タグ', 'genre', 'tag'] },
+      { key: 'countries', label: '製作国', hints: ['製作国', '制作国', '国', 'country', 'countries'] },
       { key: 'releaseYear', label: '公開年 / 放送年', hints: ['公開年', '製作年', '放送年', 'release', 'year'] },
       { key: 'jpReleaseYear', label: '日本上映年', hints: ['日本上映', '日本公開', 'jp'] },
       { key: 'director', label: '監督', hints: ['監督', 'director'] },
@@ -1139,6 +1203,7 @@
 
     let movies = [];
     let allGenres = [...DEFAULT_GENRES];
+    let allCountries = [...DEFAULT_COUNTRIES];
     let currentTab = 'list';
     let currentCategoryFilter = 'all'; // 'all' | 'movie' | 'drama' | 'anime'
     let currentMethodFilter = 'all';
@@ -1153,6 +1218,7 @@
 
     let formSelectedFormats = ['通常'];
     let formSelectedGenres = [];
+    let formSelectedCountries = [];
     let pendingDeleteId = null;
     let detectedOfficialUrl = '';
     let parsedImportHeaders = [];
@@ -1227,6 +1293,7 @@
       }
       buildFormatSelector();
       refreshGenreSelectors();
+      refreshCountrySelectors();
       updateCategoryTabUI();
       updateViewModeButtons();
       updatePeriodUI();
@@ -1282,17 +1349,37 @@
           allGenres = [...DEFAULT_GENRES];
         }
       }
+
+      const idbCountries = await idbGet(COUNTRIES_STORAGE_KEY);
+      if (Array.isArray(idbCountries) && idbCountries.length > 0) {
+        allCountries = Array.from(new Set([...DEFAULT_COUNTRIES, ...idbCountries]));
+      } else {
+        try {
+          const rawCountries = localStorage.getItem(COUNTRIES_STORAGE_KEY);
+          if (rawCountries) {
+            const savedCountries = JSON.parse(rawCountries);
+            if (Array.isArray(savedCountries)) {
+              allCountries = Array.from(new Set([...DEFAULT_COUNTRIES, ...savedCountries]));
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load countries:', err);
+          allCountries = [...DEFAULT_COUNTRIES];
+        }
+      }
     }
 
     function saveToStorage() {
       // 大容量対応のIndexedDBへ非同期保存（画像アップロード時も容量切れを防ぐ）
       idbSet(STORAGE_KEY, movies);
       idbSet(GENRES_STORAGE_KEY, allGenres);
+      idbSet(COUNTRIES_STORAGE_KEY, allCountries);
 
       // 互換性のためlocalStorageへも保存
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
         localStorage.setItem(GENRES_STORAGE_KEY, JSON.stringify(allGenres));
+        localStorage.setItem(COUNTRIES_STORAGE_KEY, JSON.stringify(allCountries));
       } catch (err) {
         console.warn('localStorage quota exceeded (saved to IndexedDB instead):', err);
       }
@@ -1582,6 +1669,7 @@
       const sortBy = document.getElementById('sort-by-select')?.value || 'record';
       const formatFilter = document.getElementById('format-filter')?.value || 'all';
       const genreFilter = document.getElementById('genre-filter')?.value || 'all';
+      const countryFilter = document.getElementById('country-filter')?.value || 'all';
 
       let filtered = movies.filter((m) => {
         if (currentCategoryFilter !== 'all' && normalizeCategory(m.category) !== currentCategoryFilter) {
@@ -1589,7 +1677,8 @@
         }
         if (keyword) {
           const haystack = [
-            m.title, m.director, m.cast, m.notes, m.location, m.synopsis, m.soundtrack, m.season, m.episodes
+            m.title, m.director, m.cast, m.notes, m.location, m.synopsis, m.soundtrack, m.season, m.episodes,
+            ...(Array.isArray(m.countries) ? m.countries : [])
           ].join(' ').toLowerCase();
           if (!haystack.includes(keyword)) return false;
         }
@@ -1605,6 +1694,9 @@
         }
         if (genreFilter !== 'all') {
           if (!Array.isArray(m.genres) || !m.genres.includes(genreFilter)) return false;
+        }
+        if (countryFilter !== 'all') {
+          if (!Array.isArray(m.countries) || !m.countries.includes(countryFilter)) return false;
         }
         if (onlyRecommended && !m.isRecommended) return false;
         if (onlyFavorites && !m.isFavorite) return false;
@@ -1683,6 +1775,7 @@
       const seriesLabel = catKey !== 'movie'
         ? [m.season, m.episodes].filter(Boolean).join(' ')
         : '';
+      const countriesLabel = Array.isArray(m.countries) && m.countries.length ? m.countries.join('/') : '';
 
       return `
         <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="group bg-theater-surface hover:bg-theater-card border border-theater-border hover:border-theater-gold/40 rounded-2xl p-3.5 flex gap-3.5 cursor-pointer transition-all shadow-sm hover:shadow-lg">
@@ -1711,7 +1804,7 @@
 
               <!-- メタ情報 -->
               <div class="text-[11px] text-slate-400 truncate">
-                ${[seriesLabel, yearLabel, m.director].filter(Boolean).map(escapeHTML).join(' ・ ')}
+                ${[seriesLabel, yearLabel, countriesLabel, m.director].filter(Boolean).map(escapeHTML).join(' ・ ')}
               </div>
 
               <!-- カテゴリ・鑑賞方法 & フォーマット -->
@@ -1832,6 +1925,7 @@
         ? (m.jpReleaseYear && m.jpReleaseYear !== m.releaseYear ? `${m.releaseYear}年 / 日本${m.jpReleaseYear}年` : `${m.releaseYear}年`)
         : (m.jpReleaseYear ? `日本${m.jpReleaseYear}年` : '');
       const seriesLabel = catKey !== 'movie' ? [m.season, m.episodes, m.watchStatus].filter(Boolean).join(' ・ ') : '';
+      const countriesLabel = Array.isArray(m.countries) && m.countries.length ? m.countries.join('・') : '';
 
       return `
         <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="group bg-theater-surface hover:bg-theater-card border border-theater-border hover:border-theater-gold/40 rounded-2xl p-4 flex flex-col gap-3 cursor-pointer transition-all shadow-sm hover:shadow-lg">
@@ -1861,7 +1955,7 @@
 
               <div class="text-xs text-slate-400 space-y-0.5">
                 ${seriesLabel ? `<p class="text-[11px] text-violet-300 font-medium truncate">${escapeHTML(seriesLabel)}</p>` : ''}
-                ${yearLabel || m.director ? `<p class="truncate">${[yearLabel, m.director ? `監督: ${m.director}` : ''].filter(Boolean).map(escapeHTML).join(' / ')}</p>` : ''}
+                ${yearLabel || countriesLabel || m.director ? `<p class="truncate">${[yearLabel, countriesLabel, m.director ? `監督: ${m.director}` : ''].filter(Boolean).map(escapeHTML).join(' / ')}</p>` : ''}
                 ${m.cast ? `<p class="truncate text-[11px] text-slate-500">出演: ${escapeHTML(m.cast)}</p>` : ''}
               </div>
 
@@ -2033,6 +2127,9 @@
       if (type === 'filmarks') {
         const path = category === 'drama' ? 'dramas' : (category === 'anime' ? 'animes' : 'movies');
         url = `https://filmarks.com/search/${path}?q=${encodeURIComponent(title)}`;
+      } else if (type === 'tmdb') {
+        const tmdbPath = category === 'drama' ? 'search/tv' : (category === 'movie' ? 'search/movie' : 'search');
+        url = `https://www.themoviedb.org/${tmdbPath}?query=${encodeURIComponent(title)}&language=ja`;
       } else if (type === 'official') {
         url = `https://www.google.com/search?q=${encodeURIComponent(`${title} ${catWord} 公式サイト`)}`;
       } else if (type === 'wikipedia') {
@@ -2072,6 +2169,7 @@
         cast: '',
         synopsis: '',
         genres: [],
+        countries: [],
         officialUrl: '',
         episodes: '',
         sources: []
@@ -2090,6 +2188,7 @@
               cast: tmdbData.cast || result.cast,
               synopsis: tmdbData.synopsis || result.synopsis,
               genres: tmdbData.genres.length ? tmdbData.genres : result.genres,
+              countries: tmdbData.countries?.length ? tmdbData.countries : result.countries,
               officialUrl: tmdbData.officialUrl || result.officialUrl,
               episodes: tmdbData.episodes || result.episodes
             });
@@ -2124,6 +2223,9 @@
         if (!result.cast && wikiJP.cast) result.cast = wikiJP.cast;
         if (wikiJP.synopsis && (!result.synopsis || wikiJP.synopsis.length > result.synopsis.length)) {
           result.synopsis = wikiJP.synopsis;
+        }
+        if (result.countries.length === 0 && wikiJP.countries?.length) {
+          result.countries = wikiJP.countries;
         }
         if (!result.officialUrl && wikiJP.officialUrl) result.officialUrl = wikiJP.officialUrl;
         if (!result.episodes && wikiJP.episodes) result.episodes = wikiJP.episodes;
@@ -2179,6 +2281,9 @@
 
       const cast = (detail.credits?.cast || []).slice(0, 5).map((c) => c.name).join(', ');
       const genres = (detail.genres || []).map((g) => mapITunesGenreToJP(g.name) || g.name).filter(Boolean);
+      const countries = (detail.production_countries || [])
+        .map((c) => ISO_TO_COUNTRY_JP[c.iso_3166_1] || normalizeCountryName(c.name))
+        .filter(Boolean);
       const episodes = isTV && detail.number_of_episodes ? `全${detail.number_of_episodes}話` : '';
 
       return {
@@ -2189,9 +2294,30 @@
         cast,
         synopsis: detail.overview || '',
         genres: Array.from(new Set(genres)),
+        countries: Array.from(new Set(countries)),
         officialUrl: detail.homepage || '',
         episodes
       };
+    }
+
+    function normalizeCountryName(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/アメリカ合衆国|米国|United States/i.test(s)) return 'アメリカ';
+      if (/イギリス|英国|United Kingdom/i.test(s)) return 'イギリス';
+      if (/大韓民国|韓国|South Korea/i.test(s)) return '韓国';
+      if (/中華人民共和国|中国|China/i.test(s)) return '中国';
+      if (/日本|Japan/i.test(s)) return '日本';
+      if (/フランス|France/i.test(s)) return 'フランス';
+      if (/ドイツ|Germany/i.test(s)) return 'ドイツ';
+      if (/イタリア|Italy/i.test(s)) return 'イタリア';
+      if (/スペイン|Spain/i.test(s)) return 'スペイン';
+      if (/カナダ|Canada/i.test(s)) return 'カナダ';
+      if (/オーストラリア|Australia/i.test(s)) return 'オーストラリア';
+      if (/インド|India/i.test(s)) return 'インド';
+      if (/香港|Hong Kong/i.test(s)) return '香港';
+      if (/台湾|Taiwan/i.test(s)) return '台湾';
+      return s.replace(/（.*?）|\(.*?\)/g, '').trim();
     }
 
     // iTunesジャンル名を日本語タグに変換
@@ -2304,6 +2430,10 @@
       const years = parseReleaseYearsFromInfobox(wikitext, extract);
       const director = extractInfoboxField(wikitext, ['監督', '演出', 'シリーズ監督', '総監督']);
       const cast = extractInfoboxField(wikitext, ['出演者', '出演', '声の出演', 'キャスト']);
+      const rawCountry = extractInfoboxField(wikitext, ['製作国', '制作国', '国']);
+      const countries = rawCountry
+        ? Array.from(new Set(rawCountry.split(/[,、\/・]/).map(normalizeCountryName).filter(Boolean)))
+        : [];
       const episodes = extractInfoboxField(wikitext, ['話数', '放送回数']);
       const officialUrl = extractOfficialUrlFromWikitext(wikitext);
       const synopsis = extractSynopsisFromWikiExtract(extract);
@@ -2314,6 +2444,7 @@
         jpReleaseYear: years.japanReleaseYear,
         director,
         cast,
+        countries,
         synopsis,
         officialUrl,
         episodes
@@ -2462,6 +2593,14 @@
           });
           refreshGenreSelectors();
         }
+        if (info.countries && info.countries.length > 0) {
+          info.countries.forEach((c) => {
+            if (!allCountries.includes(c)) allCountries.push(c);
+            if (!formSelectedCountries.includes(c)) formSelectedCountries.push(c);
+          });
+          refreshCountrySelectors();
+          filledCount++;
+        }
         updateOfficialSiteButton(info.officialUrl);
 
         if (filledCount > 0) {
@@ -2535,6 +2674,7 @@
 
         formSelectedFormats = Array.isArray(target.formats) && target.formats.length ? [...target.formats] : ['通常'];
         formSelectedGenres = Array.isArray(target.genres) ? [...target.genres] : [];
+        formSelectedCountries = Array.isArray(target.countries) ? [...target.countries] : [];
       } else {
         document.getElementById('form-modal-title').textContent = '鑑賞記録を追加';
         document.getElementById('input-id').value = '';
@@ -2547,10 +2687,12 @@
         document.getElementById('input-method').value = defaultCat === 'movie' ? '映画館' : '配信';
         formSelectedFormats = ['通常'];
         formSelectedGenres = defaultCat === 'anime' ? ['アニメ'] : [];
+        formSelectedCountries = [];
       }
 
       buildFormatSelector();
       refreshGenreSelectors();
+      refreshCountrySelectors();
       document.getElementById('form-modal').classList.remove('hidden');
     }
 
@@ -2587,6 +2729,7 @@
         location: document.getElementById('input-location').value.trim(),
         formats: [...formSelectedFormats],
         genres: [...formSelectedGenres],
+        countries: [...formSelectedCountries],
         isRecommended: document.getElementById('input-recommended').checked,
         isFavorite: document.getElementById('input-favorite').checked,
         notes: document.getElementById('input-notes').value.trim(),
@@ -2607,6 +2750,7 @@
 
       saveToStorage();
       refreshGenreSelectors();
+      refreshCountrySelectors();
       renderAll();
       closeFormModal();
     }
@@ -2732,6 +2876,52 @@
       refreshGenreSelectors();
     }
 
+    // 製作国選択・自由追加UI
+    function refreshCountrySelectors() {
+      const filterSelect = document.getElementById('country-filter');
+      if (filterSelect) {
+        const prevVal = filterSelect.value || 'all';
+        filterSelect.innerHTML = `<option value="all">すべての製作国</option>` +
+          allCountries.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        filterSelect.value = allCountries.includes(prevVal) ? prevVal : 'all';
+      }
+
+      const selector = document.getElementById('country-selector');
+      if (selector) {
+        selector.innerHTML = allCountries.map((c) => {
+          const active = formSelectedCountries.includes(c);
+          const cls = active
+            ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition-all'
+            : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-theater-bg text-slate-400 border border-theater-border hover:text-slate-200 transition-all';
+          return `<button type="button" onclick="toggleCountry('${escapeHTML(c)}')" class="${cls}">${escapeHTML(c)}</button>`;
+        }).join('');
+      }
+    }
+
+    function toggleCountry(country) {
+      if (formSelectedCountries.includes(country)) {
+        formSelectedCountries = formSelectedCountries.filter((c) => c !== country);
+      } else {
+        formSelectedCountries.push(country);
+      }
+      refreshCountrySelectors();
+    }
+
+    function addCustomCountry() {
+      const input = document.getElementById('custom-country-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!allCountries.includes(val)) {
+        allCountries.push(val);
+        saveToStorage();
+      }
+      if (!formSelectedCountries.includes(val)) {
+        formSelectedCountries.push(val);
+      }
+      input.value = '';
+      refreshCountrySelectors();
+    }
+
     // ==========================================
     // 詳細表示 & 削除モーダル
     // ==========================================
@@ -2783,6 +2973,7 @@
 
       setRow('detail-series-row', 'detail-series', seriesText);
       setRow('detail-years-row', 'detail-years', yearsText);
+      setRow('detail-countries-row', 'detail-countries', Array.isArray(m.countries) && m.countries.length ? m.countries.join(' / ') : '');
       setRow('detail-director-row', 'detail-director', m.director || '');
       setRow('detail-cast-row', 'detail-cast', m.cast || '');
       setRow('detail-location-row', 'detail-location', m.location || '');
@@ -3047,6 +3238,11 @@
           : [];
         genres.forEach((g) => { if (!allGenres.includes(g)) allGenres.push(g); });
 
+        const countries = getVal('countries')
+          ? getVal('countries').split(/[,、\/・]/).map(normalizeCountryName).filter(Boolean)
+          : [];
+        countries.forEach((c) => { if (!allCountries.includes(c)) allCountries.push(c); });
+
         const toBool = (s) => ['true', '1', 'yes', 'はい', '○', '〇', 'おすすめ', 'お気に入り'].includes(String(s || '').toLowerCase());
 
         movies.unshift({
@@ -3068,6 +3264,7 @@
           location: getVal('location'),
           formats,
           genres,
+          countries,
           isRecommended: toBool(getVal('isRecommended')),
           isFavorite: toBool(getVal('isFavorite')),
           notes: getVal('notes'),
@@ -3080,6 +3277,7 @@
 
       saveToStorage();
       refreshGenreSelectors();
+      refreshCountrySelectors();
       renderAll();
       updateMissingPosterCount();
       showToast(`${imported} 件インポートしました（スキップ: ${skipped} 件）`);
@@ -3162,14 +3360,14 @@
     }
 
     function exportCSV() {
-      const headers = ['タイトル', 'カテゴリ', 'シーズン', '話数', '視聴ステータス', '鑑賞日', '評価', '鑑賞方法', '劇場・サービス名', 'フォーマット', 'ジャンル', '公開年', '日本上映年', '監督', '主な俳優', 'ポスター画像URL', 'おすすめ', 'お気に入り', 'あらすじ', '感想・メモ'];
+      const headers = ['タイトル', 'カテゴリ', 'シーズン', '話数', '視聴ステータス', '鑑賞日', '評価', '鑑賞方法', '劇場・サービス名', 'フォーマット', 'ジャンル', '製作国', '公開年', '日本上映年', '監督', '主な俳優', 'ポスター画像URL', 'おすすめ', 'お気に入り', 'あらすじ', '感想・メモ'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [headers.map(esc).join(',')];
       movies.forEach((m) => {
         lines.push([
           m.title, normalizeCategory(m.category), m.season, m.episodes, m.watchStatus,
           m.watchDate, m.rating, m.watchMethod, m.location,
-          (m.formats || []).join('/'), (m.genres || []).join('/'),
+          (m.formats || []).join('/'), (m.genres || []).join('/'), (m.countries || []).join('/'),
           m.releaseYear, m.jpReleaseYear, m.director, m.cast, m.posterUrl,
           m.isRecommended ? '1' : '0', m.isFavorite ? '1' : '0', m.synopsis, m.notes
         ].map(esc).join(','));
