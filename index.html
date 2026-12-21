@@ -174,7 +174,7 @@
             <input
               type="text"
               id="search-input"
-              placeholder="タイトル、監督、俳優、ブランド、成分、感想で検索..."
+              placeholder="タイトル、監督、俳優、配給/制作会社、ブランド、成分、感想で検索..."
               oninput="renderMovies()"
               class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-theater-bg border border-theater-border text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-theater-gold/70 focus:ring-1 focus:ring-theater-gold/40 transition-all"
             />
@@ -332,6 +332,91 @@
 
     <!-- 統計・分析ビュー -->
     <section id="view-stats" class="hidden space-y-6 animate-fade-in">
+      <!-- 総鑑賞時間ダッシュボード（各期間） -->
+      <div class="bg-theater-surface border border-theater-border rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">総鑑賞時間</h2>
+            <p class="text-xs text-slate-400 mt-0.5">記録された上映時間（分）をもとに期間ごとに自動集計します</p>
+          </div>
+          <span class="text-[11px] text-slate-400">上映時間記録済み: <strong id="stat-runtime-recorded-count" class="text-slate-200">0</strong> 本</span>
+        </div>
+
+        <!-- クイック期間サマリー（全期間 / 今年 / 今月 / 今週） -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
+            <p class="text-[11px] text-slate-400">全期間</p>
+            <p id="rt-summary-all" class="text-lg sm:text-xl font-bold text-theater-gold mt-1">0分</p>
+            <p id="rt-summary-all-sub" class="text-[11px] text-slate-500 mt-0.5">0本</p>
+          </div>
+          <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
+            <p class="text-[11px] text-slate-400">今年</p>
+            <p id="rt-summary-year" class="text-lg sm:text-xl font-bold text-white mt-1">0分</p>
+            <p id="rt-summary-year-sub" class="text-[11px] text-slate-500 mt-0.5">0本</p>
+          </div>
+          <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
+            <p class="text-[11px] text-slate-400">今月</p>
+            <p id="rt-summary-month" class="text-lg sm:text-xl font-bold text-theater-blue mt-1">0分</p>
+            <p id="rt-summary-month-sub" class="text-[11px] text-slate-500 mt-0.5">0本</p>
+          </div>
+          <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
+            <p class="text-[11px] text-slate-400">今週</p>
+            <p id="rt-summary-week" class="text-lg sm:text-xl font-bold text-emerald-400 mt-1">0分</p>
+            <p id="rt-summary-week-sub" class="text-[11px] text-slate-500 mt-0.5">0本</p>
+          </div>
+        </div>
+
+        <!-- 任意の期間で詳しく集計 -->
+        <div class="pt-4 border-t border-theater-border/70 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-300 mr-1">期間を指定して集計:</span>
+            <div class="inline-flex flex-wrap rounded-xl bg-theater-bg p-1 border border-theater-border">
+              <button type="button" onclick="setStatsPeriodMode('all')" data-stats-period="all" class="stats-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-theater-card text-theater-gold transition-all">全期間</button>
+              <button type="button" onclick="setStatsPeriodMode('year')" data-stats-period="year" class="stats-period-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">年間</button>
+              <button type="button" onclick="setStatsPeriodMode('month')" data-stats-period="month" class="stats-period-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">月間</button>
+              <button type="button" onclick="setStatsPeriodMode('week')" data-stats-period="week" class="stats-period-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">週間</button>
+              <button type="button" onclick="setStatsPeriodMode('custom')" data-stats-period="custom" class="stats-period-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">期間指定</button>
+            </div>
+
+            <div id="stats-period-nav" class="hidden inline-flex items-center gap-1 bg-theater-bg border border-theater-border rounded-xl p-1">
+              <button type="button" onclick="shiftStatsPeriod(-1)" title="前の期間" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-theater-card">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <span id="stats-period-label" class="px-2 text-xs font-semibold text-slate-100 min-w-[96px] text-center select-none"></span>
+              <button type="button" onclick="shiftStatsPeriod(1)" title="次の期間" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-theater-card">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+              <button type="button" onclick="resetStatsPeriod()" class="ml-0.5 px-2 py-1 rounded-lg bg-theater-card hover:bg-slate-800 text-[11px] font-medium text-theater-gold">現在</button>
+            </div>
+
+            <div id="stats-period-custom" class="hidden flex flex-wrap items-center gap-1.5">
+              <input type="date" id="stats-start-date" onchange="updateStatsCustomPeriod()" class="px-2.5 py-1 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold" />
+              <span class="text-xs text-slate-500">〜</span>
+              <input type="date" id="stats-end-date" onchange="updateStatsCustomPeriod()" class="px-2.5 py-1 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold" />
+              <button type="button" onclick="clearStatsCustomPeriod()" class="px-2 py-1 rounded-lg text-[11px] text-slate-400 hover:text-white hover:bg-theater-card">クリア</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-theater-bg/80 border border-theater-border rounded-xl p-4">
+            <div>
+              <p class="text-[11px] text-slate-400">選択期間の総鑑賞時間</p>
+              <p id="stats-selected-runtime" class="text-2xl font-bold text-theater-gold mt-1">0分</p>
+              <p id="stats-selected-runtime-min" class="text-[11px] text-slate-500 mt-0.5">合計 0 分</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">選択期間の鑑賞本数</p>
+              <p id="stats-selected-count" class="text-2xl font-bold text-white mt-1">0<span class="text-xs font-normal text-slate-400 ml-1">本</span></p>
+              <p id="stats-selected-count-sub" class="text-[11px] text-slate-500 mt-0.5">うち上映時間あり 0 本</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">1本あたりの平均上映時間</p>
+              <p id="stats-selected-avg" class="text-2xl font-bold text-theater-blue mt-1">0<span class="text-xs font-normal text-slate-400 ml-1">分</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">上映時間入力済みの平均</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-theater-surface border border-theater-border rounded-2xl p-5 sm:p-6">
         <div class="flex items-center justify-between mb-6">
           <div>
@@ -399,7 +484,7 @@
         <div class="space-y-2">
           <label for="input-title" class="block text-xs font-medium text-slate-300">作品タイトル <span class="text-rose-400">*</span></label>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="input-title" required placeholder="例：インターステラー" class="flex-1 px-3.5 py-2.5 rounded-xl bg-theater-bg border border-theater-border text-sm text-white" />
+            <input type="text" id="input-title" required placeholder="例：デューン 砂の惑星" class="flex-1 px-3.5 py-2.5 rounded-xl bg-theater-bg border border-theater-border text-sm text-white" />
             <button type="button" id="auto-fetch-btn" onclick="autoFetchMovieInfo()" class="px-4 py-2.5 rounded-xl bg-theater-blue/15 hover:bg-theater-blue/25 border border-theater-blue/40 text-theater-blue text-xs font-semibold shrink-0 disabled:opacity-50">
               <span id="auto-fetch-text">情報を自動検索</span>
             </button>
@@ -435,23 +520,49 @@
                 <label for="input-poster-url" class="block text-[11px] font-medium text-slate-400 mb-1">ポスター画像URL（手動変更可）</label>
                 <input type="text" id="input-poster-url" placeholder="https://..." oninput="updatePosterPreview(this.value)" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label for="input-release-year" class="block text-[11px] font-medium text-slate-400 mb-1">製作年 / 公開年</label>
-                  <input type="text" id="input-release-year" placeholder="例：2014" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                  <label for="input-release-year" class="block text-[11px] font-medium text-slate-400 mb-1">製作/公開年</label>
+                  <input type="text" id="input-release-year" placeholder="2021" class="w-full px-2.5 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
                 </div>
                 <div>
-                  <label for="input-jp-release-year" class="block text-[11px] font-medium text-slate-400 mb-1">日本での上映年</label>
-                  <input type="text" id="input-jp-release-year" placeholder="例：2014" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                  <label for="input-jp-release-year" class="block text-[11px] font-medium text-slate-400 mb-1">日本上映年</label>
+                  <input type="text" id="input-jp-release-year" placeholder="2021" class="w-full px-2.5 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                </div>
+                <div>
+                  <label for="input-runtime" class="block text-[11px] font-medium text-slate-400 mb-1">上映時間（分）</label>
+                  <div class="relative">
+                    <input type="number" id="input-runtime" min="0" max="9999" placeholder="155" class="w-full pl-2.5 pr-7 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                    <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 pointer-events-none">分</span>
+                  </div>
                 </div>
               </div>
               <div>
                 <label for="input-director" class="block text-[11px] font-medium text-slate-400 mb-1">監督</label>
-                <input type="text" id="input-director" placeholder="例：クリストファー・ノーラン" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                <input type="text" id="input-director" placeholder="例：ドゥニ・ヴィルヌーヴ" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
               </div>
               <div>
                 <label for="input-cast" class="block text-[11px] font-medium text-slate-400 mb-1">主な俳優</label>
-                <input type="text" id="input-cast" placeholder="例：マシュー・マコノヒー, アン・ハサウェイ" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+                <input type="text" id="input-cast" placeholder="例：ティモシー・シャラメ, レベッカ・ファーガソン" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 製作・制作・配給会社（自動検索＆手動編集可） -->
+          <div class="pt-3 border-t border-theater-border/70 space-y-2.5">
+            <p class="text-[11px] font-semibold text-slate-300">製作・制作・配給会社（洋画の配給／邦画の製作幹事・制作プロ・配給）</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="input-distributor" class="block text-[11px] font-medium text-slate-400 mb-1">配給会社</label>
+                <input type="text" id="input-distributor" placeholder="例：ワーナー・ブラザース / 東宝" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+              </div>
+              <div>
+                <label for="input-studio" class="block text-[11px] font-medium text-slate-400 mb-1">制作プロダクション</label>
+                <input type="text" id="input-studio" placeholder="例：ROBOT / 東宝スタジオ" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
+              </div>
+              <div>
+                <label for="input-production" class="block text-[11px] font-medium text-slate-400 mb-1">製作・製作幹事</label>
+                <input type="text" id="input-production" placeholder="例：レジェンダリー / 日本テレビ" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
               </div>
             </div>
           </div>
@@ -504,9 +615,12 @@
           <div id="format-selector" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- ジャンルタグ -->
+        <!-- ジャンルタグ（追加・削除可） -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">ジャンル（複数選択・自由追加可）</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-300">ジャンル（複数選択・追加/削除可）</label>
+            <span class="text-[10px] text-slate-500">各タグ右の × で候補から削除</span>
+          </div>
           <div id="genre-selector" class="flex flex-wrap gap-1.5 mb-2"></div>
           <div class="flex gap-2">
             <input type="text" id="custom-genre-input" placeholder="新しいジャンルタグを追加..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomGenre();}" class="flex-1 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
@@ -514,9 +628,12 @@
           </div>
         </div>
 
-        <!-- ブランド・シリーズタグ（手動追加可） -->
+        <!-- ブランド・シリーズタグ（追加・削除可） -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">ブランド・シリーズ（ディズニー / ピクサー / マーベル / ハリーポッター など）</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-300">ブランド・シリーズ（追加/削除可）</label>
+            <span class="text-[10px] text-slate-500">× で候補から削除</span>
+          </div>
           <div id="brand-selector" class="flex flex-wrap gap-1.5 mb-2"></div>
           <div class="flex gap-2">
             <input type="text" id="custom-brand-input" placeholder="ブランド・シリーズ名を追加（例：スター・ウォーズ）..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomBrand();}" class="flex-1 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
@@ -524,9 +641,12 @@
           </div>
         </div>
 
-        <!-- 成分タグ（ジャンルよりさらに細分化した要素・手動追加可） -->
+        <!-- 成分タグ（追加・削除可） -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">成分（SFの「宇宙」「超能力」「タイムリープ」など細分化タグ）</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-300">成分（SFの「宇宙」「超能力」など細分化タグ・追加/削除可）</label>
+            <span class="text-[10px] text-slate-500">× で候補から削除</span>
+          </div>
           <div id="element-selector" class="flex flex-wrap gap-1.5 mb-2"></div>
           <div class="flex gap-2">
             <input type="text" id="custom-element-input" placeholder="成分タグを手動追加（例：サイバーパンク、バディもの）..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomElement();}" class="flex-1 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
@@ -534,9 +654,12 @@
           </div>
         </div>
 
-        <!-- 製作国タグ -->
+        <!-- 製作国タグ（追加・削除可） -->
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">製作国（複数選択・自由追加可）</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-300">製作国（複数選択・追加/削除可）</label>
+            <span class="text-[10px] text-slate-500">× で候補から削除</span>
+          </div>
           <div id="country-selector" class="flex flex-wrap gap-1.5 mb-2"></div>
           <div class="flex gap-2">
             <input type="text" id="custom-country-input" placeholder="新しい国名を追加..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomCountry();}" class="flex-1 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-white" />
@@ -608,7 +731,11 @@
             <div class="grid grid-cols-1 gap-1.5 text-xs">
               <div id="detail-series-row" class="hidden flex items-center gap-2"><span class="text-slate-400 w-24 shrink-0">シリーズ</span><span id="detail-series" class="text-violet-300 font-medium"></span></div>
               <div id="detail-years-row" class="hidden flex items-center gap-2"><span class="text-slate-400 w-24 shrink-0">製作/公開年</span><span id="detail-years" class="text-slate-200 font-medium"></span></div>
+              <div id="detail-runtime-row" class="hidden flex items-center gap-2"><span class="text-slate-400 w-24 shrink-0">上映時間</span><span id="detail-runtime" class="text-slate-200 font-medium"></span></div>
               <div id="detail-countries-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">製作国</span><span id="detail-countries" class="text-slate-200"></span></div>
+              <div id="detail-distributor-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">配給会社</span><span id="detail-distributor" class="text-slate-200"></span></div>
+              <div id="detail-studio-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">制作プロ</span><span id="detail-studio" class="text-slate-200"></span></div>
+              <div id="detail-production-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">製作・幹事</span><span id="detail-production" class="text-slate-200"></span></div>
               <div id="detail-brands-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">ブランド/系列</span><span id="detail-brands" class="text-amber-300"></span></div>
               <div id="detail-elements-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">成分</span><span id="detail-elements" class="text-sky-300"></span></div>
               <div id="detail-director-row" class="hidden flex items-start gap-2"><span class="text-slate-400 w-24 shrink-0">監督</span><span id="detail-director" class="text-slate-200"></span></div>
@@ -661,7 +788,7 @@
       <div class="px-5 py-4 border-b border-theater-border flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-white">データ移行 / バックアップ</h3>
-          <p class="text-[11px] text-slate-400">CSV/JSONインポート・エクスポート・ポスター一括補完</p>
+          <p class="text-[11px] text-slate-400">CSV/JSONインポート・エクスポート・ポスター＆作品情報一括補完</p>
         </div>
         <button onclick="closeMigrationModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
       </div>
@@ -696,11 +823,14 @@
 
         <div class="pt-4 border-t border-theater-border space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="text-sm font-bold text-theater-blue">ポスター・作品情報の一括自動補完</h4>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-bg border border-theater-border text-slate-300">未設定: <strong id="missing-poster-count" class="text-theater-gold">0</strong> 件</span>
+            <div>
+              <h4 class="text-sm font-bold text-theater-blue">ポスター・作品情報の一括自動補完</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">ポスターや上映時間・配給/制作会社などが未設定の作品を自動で補完します。</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-bg border border-theater-border text-slate-300 shrink-0">未設定: <strong id="missing-poster-count" class="text-theater-gold">0</strong> 件</span>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="bulk-fetch-btn" onclick="startBulkPosterFetch()" class="px-4 py-2.5 rounded-xl bg-theater-blue/15 border border-theater-blue/40 text-xs font-semibold text-theater-blue disabled:opacity-50">ポスター未設定の作品を一括取得</button>
+            <button type="button" id="bulk-fetch-btn" onclick="startBulkPosterFetch()" class="px-4 py-2.5 rounded-xl bg-theater-blue/15 border border-theater-blue/40 text-xs font-semibold text-theater-blue disabled:opacity-50">未設定の作品情報を一括取得</button>
             <button type="button" id="bulk-fetch-stop-btn" onclick="stopBulkPosterFetch()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-300">中断する</button>
           </div>
           <div id="bulk-fetch-progress-wrap" class="hidden space-y-1.5 bg-theater-bg p-3 rounded-xl border border-theater-border">
@@ -746,9 +876,11 @@
     </div>
   </div>
 
+  <!-- トースト通知（元に戻すボタン対応） -->
   <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden px-4 py-3 rounded-xl bg-theater-card border border-theater-border shadow-2xl text-sm text-white flex items-center gap-2.5 animate-fade-in">
-    <span id="toast-dot" class="w-2 h-2 rounded-full bg-theater-gold"></span>
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-theater-gold shrink-0"></span>
     <span id="toast-message"></span>
+    <button id="toast-action-btn" type="button" class="hidden ml-2 px-2.5 py-1 rounded-lg bg-theater-gold/20 hover:bg-theater-gold/30 text-theater-gold text-xs font-bold shrink-0">元に戻す</button>
   </div>
 
   <script>
@@ -803,8 +935,12 @@
       { key: 'formats', label: '上映フォーマット', hints: ['フォーマット', '上映', 'format'] },
       { key: 'releaseYear', label: '製作年 / 公開年', hints: ['製作年', '公開年', '放送年', 'release', 'year'] },
       { key: 'jpReleaseYear', label: '日本上映年', hints: ['日本上映', '日本公開', 'jp'] },
+      { key: 'runtime', label: '上映時間（分）', hints: ['上映時間', '時間', 'runtime', 'duration', 'min'] },
       { key: 'director', label: '監督', hints: ['監督', 'director'] },
       { key: 'cast', label: '主な俳優', hints: ['俳優', '出演', 'キャスト', '声優', 'cast', 'actor'] },
+      { key: 'distributor', label: '配給会社', hints: ['配給', 'distributor'] },
+      { key: 'studio', label: '制作プロダクション', hints: ['制作プロダクション', '制作会社', '制作プロ', 'studio'] },
+      { key: 'production', label: '製作・製作幹事', hints: ['製作幹事', '製作会社', '製作', 'production'] },
       { key: 'genres', label: 'ジャンル', hints: ['ジャンル', 'タグ', 'genre', 'tag'] },
       { key: 'brands', label: 'ブランド・シリーズ', hints: ['ブランド', 'シリーズ', 'brand', 'series'] },
       { key: 'elements', label: '成分', hints: ['成分', '要素', 'element'] },
@@ -834,6 +970,12 @@
     let customEndDate = '';
     let currentViewMode = 'card';
 
+    // 統計ページ用の期間状態
+    let statsPeriodMode = 'all';
+    let statsPeriodAnchor = new Date();
+    let statsCustomStart = '';
+    let statsCustomEnd = '';
+
     let formSelectedFormats = ['通常'];
     let formSelectedGenres = [];
     let formSelectedBrands = [];
@@ -850,19 +992,17 @@
     const IDB_STORE = 'kv';
 
     // ==========================================
-    // 日付正規化ユーティリティ（時刻除去・厳密なYYYY-MM-DD化）
+    // 日付・上映時間・人物名正規化ユーティリティ
     // ==========================================
     function formatDateYMD(date) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     }
 
-    // あらゆる日付・日時文字列から時刻を除いた YYYY-MM-DD を返す（無効なら空文字）
     function normalizeDateOnly(raw) {
       if (raw === null || raw === undefined) return '';
       const str = String(raw).trim();
       if (!str) return '';
 
-      // 1) YYYY-MM-DD / YYYY/M/D / YYYY.M.D / YYYY年M月D日（後ろに時刻やTが付いていても日付部分のみ抽出）
       const m = str.match(/(\d{4})\s*[\/\-\.年]\s*(\d{1,2})\s*[\/\-\.月]\s*(\d{1,2})/);
       if (m) {
         const y = parseInt(m[1], 10);
@@ -873,7 +1013,6 @@
         }
       }
 
-      // 2) 8桁の数字（YYYYMMDD）
       const compact = str.match(/^(\d{4})(\d{2})(\d{2})(?:$|[^\d])/);
       if (compact) {
         const y = parseInt(compact[1], 10);
@@ -884,25 +1023,91 @@
         }
       }
 
-      // 3) 英語表記などのDate.parseフォールバック
       const parsed = new Date(str);
       if (!Number.isNaN(parsed.getTime()) && parsed.getFullYear() >= 1900 && parsed.getFullYear() <= 2100) {
         return formatDateYMD(parsed);
       }
-
       return '';
     }
 
-    // 画面表示用の鑑賞日（必ず時刻なし YYYY-MM-DD）
     function formatDisplayDate(raw) {
       return normalizeDateOnly(raw);
     }
 
-    // 並べ替え用の数値キー（YYYYMMDD の整数、無効時は null）
     function getDateSortKey(raw) {
       const ymd = normalizeDateOnly(raw);
       if (!ymd) return null;
       return parseInt(ymd.replace(/-/g, ''), 10);
+    }
+
+    // 上映時間を数値（分）へ正規化
+    function parseRuntimeMinutes(raw) {
+      if (raw === null || raw === undefined || raw === '') return '';
+      if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return Math.round(raw);
+      const str = String(raw).trim();
+      // 「2時間35分」形式
+      const hm = str.match(/(\d+)\s*時間(?:\s*(\d+)\s*分)?/);
+      if (hm) {
+        const mins = parseInt(hm[1], 10) * 60 + (hm[2] ? parseInt(hm[2], 10) : 0);
+        return mins > 0 ? mins : '';
+      }
+      const m = str.match(/(\d+)/);
+      if (m) {
+        const mins = parseInt(m[1], 10);
+        return mins > 0 && mins < 10000 ? mins : '';
+      }
+      return '';
+    }
+
+    // 分を「〇時間〇分」表示に整形
+    function formatMinutesToHM(totalMinutes) {
+      const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+      if (mins === 0) return '0分';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m}分`;
+      if (m === 0) return `${h.toLocaleString()}時間`;
+      return `${h.toLocaleString()}時間 ${m}分`;
+    }
+
+    // 外国人名の中黒（・）を正しく維持・整形する
+    function normalizePersonName(name) {
+      if (!name) return '';
+      let s = String(name)
+        .replace(/（.*?）|\(.*?\)/g, '')
+        .replace(/\[.*?\]/g, '')
+        .replace(/^\s*[*・\-]\s*/, '')
+        .trim();
+      // カタカナ同士のスペース（例: ドゥニ ヴィルヌーヴ）を「・」に統一
+      s = s.replace(/([ァ-ヶーヴヵヶ])\s+([ァ-ヶーヴヵヶ])/g, '$1・$2');
+      // 連続する中黒を1つに
+      s = s.replace(/[・･]+/g, '・');
+      return s.trim();
+    }
+
+    // 複数人物文字列を整形（「・」では絶対に分割せず、改行・カンマ・読点のみで分割）
+    function formatPersonList(raw, maxItems = 6) {
+      if (!raw) return '';
+      const items = String(raw)
+        .split(/(?:\|\|SEP\|\||[\n\r,、;；\/])/)
+        .map(normalizePersonName)
+        .filter((s) => s.length > 0 && !/^(ほか|他|など|不明|なし|監督|出演)$/.test(s));
+      return Array.from(new Set(items)).slice(0, maxItems).join(', ');
+    }
+
+    // 会社名リストを整形（「・」を壊さず、カンマや改行で分割）
+    function formatCompanyList(raw, maxItems = 5) {
+      if (!raw) return '';
+      const items = String(raw)
+        .split(/(?:\|\|SEP\|\||[\n\r,、;；])/)
+        .map((s) => s
+          .replace(/（.*?）|\(.*?\)/g, '')
+          .replace(/^\s*[*・\-]\s*/, '')
+          .replace(/^(?:日本配給|配給|製作幹事|制作プロダクション|製作|制作)\s*[:：]\s*/i, '')
+          .trim()
+        )
+        .filter((s) => s.length > 0 && !/^(ほか|他|など|不明|なし)$/.test(s));
+      return Array.from(new Set(items)).slice(0, maxItems).join(', ');
     }
 
     function normalizeCategory(raw) {
@@ -972,14 +1177,15 @@
       } catch (_) { return false; }
     }
 
+    // 削除したタグがリロード時に復活しないよう、保存済み配列があればそれをそのまま採用
     async function loadTagList(idbKey, lsKey, defaults) {
       const idbVal = await idbGet(idbKey);
-      if (Array.isArray(idbVal) && idbVal.length > 0) return Array.from(new Set([...defaults, ...idbVal]));
+      if (Array.isArray(idbVal)) return Array.from(new Set(idbVal));
       try {
         const raw = localStorage.getItem(lsKey);
-        if (raw) {
+        if (raw !== null) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return Array.from(new Set([...defaults, ...arr]));
+          if (Array.isArray(arr)) return Array.from(new Set(arr));
         }
       } catch (_) {}
       return [...defaults];
@@ -997,7 +1203,6 @@
         } catch (_) { movies = []; }
       }
 
-      // 既存レコードの鑑賞日から時刻を自動除去して YYYY-MM-DD に統一
       let migrated = false;
       movies.forEach((m) => {
         if (m && m.watchDate) {
@@ -1041,6 +1246,7 @@
       updateCategoryTabUI();
       updateViewModeButtons();
       updatePeriodUI();
+      updateStatsPeriodUI();
       renderAll();
 
       document.addEventListener('keydown', (e) => {
@@ -1070,6 +1276,16 @@
       select.value = years.includes(prev) ? prev : 'all';
     }
 
+    function getTagPool(type) {
+      const pools = {
+        genre: { all: allGenres, selected: formSelectedGenres, label: 'ジャンル' },
+        brand: { all: allBrands, selected: formSelectedBrands, label: 'ブランド・シリーズ' },
+        element: { all: allElements, selected: formSelectedElements, label: '成分' },
+        country: { all: allCountries, selected: formSelectedCountries, label: '製作国' }
+      };
+      return pools[type];
+    }
+
     function refreshTagGroup(type, list, selectedArr, color) {
       const filterEl = document.getElementById(`${type}-filter`);
       if (filterEl) {
@@ -1093,41 +1309,62 @@
           sky: 'bg-sky-500/20 text-sky-300 border-sky-500/50',
           emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
         };
-        selectorEl.innerHTML = list.map((item) => {
+        if (list.length === 0) {
+          selectorEl.innerHTML = `<span class="text-[11px] text-slate-500 py-1">候補がありません。下の入力欄から追加してください。</span>`;
+          return;
+        }
+        selectorEl.innerHTML = list.map((item, idx) => {
           const active = selectedArr.includes(item);
-          const cls = active
-            ? `px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${activeClasses[color]}`
-            : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-theater-bg text-slate-400 border border-theater-border hover:text-slate-200 transition-all';
-          return `<button type="button" onclick="toggleTag('${type}', '${escapeHTML(item)}')" class="${cls}">${escapeHTML(item)}</button>`;
+          const wrapCls = active
+            ? `inline-flex items-center rounded-lg border text-xs font-semibold transition-all overflow-hidden ${activeClasses[color]}`
+            : 'inline-flex items-center rounded-lg border border-theater-border bg-theater-bg text-slate-400 text-xs font-medium hover:text-slate-200 transition-all overflow-hidden';
+          return `
+            <span class="${wrapCls}">
+              <button type="button" onclick="toggleTagByIndex('${type}', ${idx})" class="pl-2.5 pr-1.5 py-1 hover:opacity-90 transition-opacity">${escapeHTML(item)}</button>
+              <button type="button" onclick="deleteTagByIndex('${type}', ${idx})" title="「${escapeHTML(item)}」を候補から削除" aria-label="削除" class="px-1.5 py-1 opacity-60 hover:opacity-100 hover:text-rose-400 hover:bg-rose-500/10 transition-colors border-l border-current/15 leading-none">×</button>
+            </span>
+          `;
         }).join('');
       }
     }
 
-    function toggleTag(type, value) {
-      const map = {
-        genre: formSelectedGenres,
-        brand: formSelectedBrands,
-        element: formSelectedElements,
-        country: formSelectedCountries
-      };
-      const arr = map[type];
-      const idx = arr.indexOf(value);
-      if (idx >= 0) arr.splice(idx, 1);
-      else arr.push(value);
+    function toggleTagByIndex(type, idx) {
+      const pool = getTagPool(type);
+      const value = pool.all[idx];
+      if (!value) return;
+      const pos = pool.selected.indexOf(value);
+      if (pos >= 0) pool.selected.splice(pos, 1);
+      else pool.selected.push(value);
       refreshAllTagSelectors();
+    }
+
+    function deleteTagByIndex(type, idx) {
+      const pool = getTagPool(type);
+      const value = pool.all[idx];
+      if (!value) return;
+      const wasSelected = pool.selected.includes(value);
+
+      pool.all.splice(idx, 1);
+      const selIdx = pool.selected.indexOf(value);
+      if (selIdx >= 0) pool.selected.splice(selIdx, 1);
+
+      saveToStorage();
+      refreshAllTagSelectors();
+
+      showToast(`「${value}」を${pool.label}から削除しました`, false, () => {
+        if (!pool.all.includes(value)) pool.all.splice(Math.min(idx, pool.all.length), 0, value);
+        if (wasSelected && !pool.selected.includes(value)) pool.selected.push(value);
+        saveToStorage();
+        refreshAllTagSelectors();
+        showToast(`「${value}」を元に戻しました`);
+      });
     }
 
     function addCustomTag(type, inputId) {
       const input = document.getElementById(inputId);
       const val = input.value.trim();
       if (!val) return;
-      const pools = {
-        genre: { all: allGenres, selected: formSelectedGenres },
-        brand: { all: allBrands, selected: formSelectedBrands },
-        element: { all: allElements, selected: formSelectedElements },
-        country: { all: allCountries, selected: formSelectedCountries }
-      };
-      const pool = pools[type];
+      const pool = getTagPool(type);
       if (!pool.all.includes(val)) {
         pool.all.push(val);
         saveToStorage();
@@ -1227,6 +1464,23 @@
       return { start, end };
     }
 
+    function matchesPeriodSpec(watchDate, mode, anchor, startCustom, endCustom) {
+      if (mode === 'all') return true;
+      const ymd = normalizeDateOnly(watchDate);
+      if (!ymd) return false;
+      if (mode === 'year') return ymd.startsWith(`${anchor.getFullYear()}-`);
+      if (mode === 'month') return ymd.startsWith(`${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`);
+      if (mode === 'week') {
+        const { start, end } = getWeekRange(anchor);
+        return ymd >= formatDateYMD(start) && ymd <= formatDateYMD(end);
+      }
+      if (mode === 'custom') {
+        if (startCustom && ymd < startCustom) return false;
+        if (endCustom && ymd > endCustom) return false;
+      }
+      return true;
+    }
+
     function setPeriodMode(mode) { periodMode = mode; updatePeriodUI(); renderMovies(); }
     function shiftPeriod(delta) {
       const d = new Date(periodAnchorDate);
@@ -1270,20 +1524,51 @@
     }
 
     function matchesPeriodFilter(watchDate) {
-      if (periodMode === 'all') return true;
-      const ymd = normalizeDateOnly(watchDate);
-      if (!ymd) return false;
-      if (periodMode === 'year') return ymd.startsWith(`${periodAnchorDate.getFullYear()}-`);
-      if (periodMode === 'month') return ymd.startsWith(`${periodAnchorDate.getFullYear()}-${String(periodAnchorDate.getMonth() + 1).padStart(2, '0')}`);
-      if (periodMode === 'week') {
-        const { start, end } = getWeekRange(periodAnchorDate);
-        return ymd >= formatDateYMD(start) && ymd <= formatDateYMD(end);
+      return matchesPeriodSpec(watchDate, periodMode, periodAnchorDate, customStartDate, customEndDate);
+    }
+
+    // 統計ページ期間操作
+    function setStatsPeriodMode(mode) { statsPeriodMode = mode; updateStatsPeriodUI(); renderRuntimeStats(); }
+    function shiftStatsPeriod(delta) {
+      const d = new Date(statsPeriodAnchor);
+      if (statsPeriodMode === 'year') d.setFullYear(d.getFullYear() + delta);
+      else if (statsPeriodMode === 'month') d.setMonth(d.getMonth() + delta);
+      else if (statsPeriodMode === 'week') d.setDate(d.getDate() + delta * 7);
+      statsPeriodAnchor = d;
+      updateStatsPeriodUI();
+      renderRuntimeStats();
+    }
+    function resetStatsPeriod() { statsPeriodAnchor = new Date(); updateStatsPeriodUI(); renderRuntimeStats(); }
+    function updateStatsCustomPeriod() {
+      statsCustomStart = document.getElementById('stats-start-date').value || '';
+      statsCustomEnd = document.getElementById('stats-end-date').value || '';
+      renderRuntimeStats();
+    }
+    function clearStatsCustomPeriod() {
+      statsCustomStart = ''; statsCustomEnd = '';
+      document.getElementById('stats-start-date').value = '';
+      document.getElementById('stats-end-date').value = '';
+      renderRuntimeStats();
+    }
+    function updateStatsPeriodUI() {
+      document.querySelectorAll('.stats-period-btn').forEach((btn) => {
+        btn.className = btn.dataset.statsPeriod === statsPeriodMode
+          ? 'stats-period-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-theater-card text-theater-gold transition-all'
+          : 'stats-period-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all';
+      });
+      const nav = document.getElementById('stats-period-nav');
+      const custom = document.getElementById('stats-period-custom');
+      if (nav) nav.classList.toggle('hidden', statsPeriodMode === 'all' || statsPeriodMode === 'custom');
+      if (custom) custom.classList.toggle('hidden', statsPeriodMode !== 'custom');
+      const label = document.getElementById('stats-period-label');
+      if (label) {
+        if (statsPeriodMode === 'year') label.textContent = `${statsPeriodAnchor.getFullYear()}年`;
+        else if (statsPeriodMode === 'month') label.textContent = `${statsPeriodAnchor.getFullYear()}年${statsPeriodAnchor.getMonth() + 1}月`;
+        else if (statsPeriodMode === 'week') {
+          const { start, end } = getWeekRange(statsPeriodAnchor);
+          label.textContent = `${start.getMonth() + 1}/${start.getDate()} 〜 ${end.getMonth() + 1}/${end.getDate()}`;
+        }
       }
-      if (periodMode === 'custom') {
-        if (customStartDate && ymd < customStartDate) return false;
-        if (customEndDate && ymd > customEndDate) return false;
-      }
-      return true;
     }
 
     function setViewMode(mode) {
@@ -1334,7 +1619,8 @@
         if (currentCategoryFilter !== 'all' && normalizeCategory(m.category) !== currentCategoryFilter) return false;
         if (keyword) {
           const hay = [
-            m.title, m.director, m.cast, m.notes, m.location, m.synopsis, m.soundtrack, m.season, m.episodes,
+            m.title, m.director, m.cast, m.distributor, m.studio, m.production,
+            m.notes, m.location, m.synopsis, m.soundtrack, m.season, m.episodes,
             ...(m.genres || []), ...(m.brands || []), ...(m.elements || []), ...(m.countries || [])
           ].join(' ').toLowerCase();
           if (!hay.includes(keyword)) return false;
@@ -1386,12 +1672,10 @@
           return (a.title || '').localeCompare(b.title || '', 'ja');
         }
 
-        // 記録順（鑑賞日）：日付未設定は常に末尾へ配置し、有効な鑑賞日を数値(YYYYMMDD)で厳密比較
         if (dateKeyA === null && dateKeyB !== null) return 1;
         if (dateKeyA !== null && dateKeyB === null) return -1;
         if (dateKeyA !== dateKeyB) return ((dateKeyA || 0) - (dateKeyB || 0)) * dir;
 
-        // 同日の場合は登録日時で安定ソート
         const cA = a.createdAt || '';
         const cB = b.createdAt || '';
         if (cA !== cB) return cA.localeCompare(cB) * dir;
@@ -1428,12 +1712,13 @@
       const catInfo = CATEGORY_META[normalizeCategory(m.category)];
       const ratingNum = Number(m.rating || 0);
       const displayDate = formatDisplayDate(m.watchDate);
+      const rt = parseRuntimeMinutes(m.runtime);
       const tags = [
         ...(m.brands || []).map((b) => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">${escapeHTML(b)}</span>`),
         ...(m.elements || []).map((e) => `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">${escapeHTML(e)}</span>`),
         ...(m.genres || []).map((g) => `<span class="px-1.5 py-0.5 rounded bg-theater-bg border border-theater-border text-slate-400 text-[10px]">${escapeHTML(g)}</span>`)
       ].slice(0, 4).join('');
-      const meta = [m.releaseYear ? `${m.releaseYear}年` : '', ...(m.countries || []), m.director].filter(Boolean).join(' ・ ');
+      const meta = [m.releaseYear ? `${m.releaseYear}年` : '', rt ? `${rt}分` : '', ...(m.countries || []), m.director].filter(Boolean).join(' ・ ');
 
       return `
         <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="group bg-theater-surface hover:bg-theater-card border border-theater-border hover:border-theater-gold/40 rounded-2xl p-3.5 flex gap-3.5 cursor-pointer transition-all">
@@ -1487,11 +1772,12 @@
       const catInfo = CATEGORY_META[normalizeCategory(m.category)];
       const ratingNum = Number(m.rating || 0);
       const displayDate = formatDisplayDate(m.watchDate);
+      const rt = parseRuntimeMinutes(m.runtime);
       return `
         <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="bg-theater-surface hover:bg-theater-card border border-theater-border rounded-xl px-3 py-2.5 flex items-center gap-3 cursor-pointer">
           <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${catInfo.badgeClass}">${catInfo.label}</span>
           <h3 class="text-sm font-bold text-white truncate flex-1">${escapeHTML(m.title)}</h3>
-          <span class="text-xs text-slate-400 hidden sm:inline">${escapeHTML(m.releaseYear ? `${m.releaseYear}年` : '')}</span>
+          <span class="text-xs text-slate-400 hidden sm:inline">${escapeHTML([m.releaseYear ? `${m.releaseYear}年` : '', rt ? `${rt}分` : ''].filter(Boolean).join(' / '))}</span>
           <span class="text-xs font-bold text-theater-gold">★ ${ratingNum.toFixed(1)}</span>
           <span class="text-[11px] text-slate-400 w-24 text-right hidden sm:inline">${escapeHTML(displayDate)}</span>
         </article>
@@ -1502,8 +1788,10 @@
       const catInfo = CATEGORY_META[normalizeCategory(m.category)];
       const ratingNum = Number(m.rating || 0);
       const displayDate = formatDisplayDate(m.watchDate);
+      const rt = parseRuntimeMinutes(m.runtime);
+      const companySummary = [m.distributor ? `配給: ${m.distributor}` : '', m.studio ? `制作: ${m.studio}` : '', m.production ? `製作: ${m.production}` : ''].filter(Boolean).join(' / ');
       return `
-        <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="bg-theater-surface hover:bg-theater-card border border-theater-border rounded-2xl p-4 flex flex-col gap-3 cursor-pointer">
+        <article onclick="openDetailModal('${escapeHTML(m.id)}')" class="bg-theater-surface hover:bg-theater-card border border-theater-border rounded-2xl p-4 flex flex-col gap-2.5 cursor-pointer">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${catInfo.badgeClass}">${catInfo.label}</span>
@@ -1514,13 +1802,64 @@
               <span class="text-sm font-bold text-theater-gold">★ ${ratingNum.toFixed(1)}</span>
             </div>
           </div>
-          <div class="text-xs text-slate-400">${escapeHTML([m.releaseYear ? `${m.releaseYear}年` : '', ...(m.brands || []), ...(m.elements || [])].filter(Boolean).join(' / '))}</div>
+          <div class="text-xs text-slate-400">${escapeHTML([m.releaseYear ? `${m.releaseYear}年` : '', rt ? `${rt}分` : '', m.director, ...(m.brands || []), ...(m.elements || [])].filter(Boolean).join(' / '))}</div>
+          ${companySummary ? `<div class="text-[11px] text-slate-500 truncate">${escapeHTML(companySummary)}</div>` : ''}
           ${m.notes ? `<p class="text-xs text-slate-200 line-clamp-3 whitespace-pre-wrap">${escapeHTML(m.notes)}</p>` : ''}
         </article>
       `;
     }
 
+    function sumRuntimeStats(list) {
+      let totalMin = 0;
+      let withRuntime = 0;
+      list.forEach((m) => {
+        const mins = parseRuntimeMinutes(m.runtime);
+        if (mins) {
+          totalMin += mins;
+          withRuntime++;
+        }
+      });
+      return {
+        totalMin,
+        count: list.length,
+        withRuntime,
+        avgMin: withRuntime > 0 ? Math.round(totalMin / withRuntime) : 0
+      };
+    }
+
+    function renderRuntimeStats() {
+      const now = new Date();
+      const allStat = sumRuntimeStats(movies);
+      const yearStat = sumRuntimeStats(movies.filter((m) => matchesPeriodSpec(m.watchDate, 'year', now, '', '')));
+      const monthStat = sumRuntimeStats(movies.filter((m) => matchesPeriodSpec(m.watchDate, 'month', now, '', '')));
+      const weekStat = sumRuntimeStats(movies.filter((m) => matchesPeriodSpec(m.watchDate, 'week', now, '', '')));
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('stat-runtime-recorded-count', allStat.withRuntime);
+      setTxt('rt-summary-all', formatMinutesToHM(allStat.totalMin));
+      setTxt('rt-summary-all-sub', `${allStat.count}本（${allStat.totalMin.toLocaleString()}分）`);
+      setTxt('rt-summary-year', formatMinutesToHM(yearStat.totalMin));
+      setTxt('rt-summary-year-sub', `${yearStat.count}本（${yearStat.totalMin.toLocaleString()}分）`);
+      setTxt('rt-summary-month', formatMinutesToHM(monthStat.totalMin));
+      setTxt('rt-summary-month-sub', `${monthStat.count}本（${monthStat.totalMin.toLocaleString()}分）`);
+      setTxt('rt-summary-week', formatMinutesToHM(weekStat.totalMin));
+      setTxt('rt-summary-week-sub', `${weekStat.count}本（${weekStat.totalMin.toLocaleString()}分）`);
+
+      // 指定期間の集計
+      const scoped = movies.filter((m) => matchesPeriodSpec(m.watchDate, statsPeriodMode, statsPeriodAnchor, statsCustomStart, statsCustomEnd));
+      const selStat = sumRuntimeStats(scoped);
+      setTxt('stats-selected-runtime', formatMinutesToHM(selStat.totalMin));
+      setTxt('stats-selected-runtime-min', `合計 ${selStat.totalMin.toLocaleString()} 分`);
+      const countEl = document.getElementById('stats-selected-count');
+      if (countEl) countEl.innerHTML = `${selStat.count}<span class="text-xs font-normal text-slate-400 ml-1">本</span>`;
+      setTxt('stats-selected-count-sub', `うち上映時間あり ${selStat.withRuntime} 本`);
+      const avgEl = document.getElementById('stats-selected-avg');
+      if (avgEl) avgEl.innerHTML = `${selStat.avgMin}<span class="text-xs font-normal text-slate-400 ml-1">分</span>`;
+    }
+
     function renderStats() {
+      renderRuntimeStats();
+
       const total = movies.length;
       const theaterCount = movies.filter((m) => m.watchMethod === '映画館').length;
       document.getElementById('stat-theater-ratio').textContent = `${total ? Math.round((theaterCount / total) * 100) : 0}%`;
@@ -1646,19 +1985,29 @@
         if (jpDate) jpReleaseYear = jpDate.slice(0, 4);
       }
 
-      let director = isTV ? (detail.created_by || []).map((c) => c.name).slice(0, 2).join(', ') : '';
-      if (!director && detail.credits?.crew) {
-        director = detail.credits.crew.filter((c) => c.job === 'Director').map((c) => c.name).slice(0, 2).join(', ');
+      const runtime = isTV
+        ? parseRuntimeMinutes(detail.episode_run_time?.[0] || detail.last_episode_to_air?.runtime || '')
+        : parseRuntimeMinutes(detail.runtime || '');
+
+      let directorRaw = isTV ? (detail.created_by || []).map((c) => c.name) : [];
+      if (!directorRaw.length && detail.credits?.crew) {
+        directorRaw = detail.credits.crew.filter((c) => c.job === 'Director').map((c) => c.name);
       }
-      const cast = (detail.credits?.cast || []).slice(0, 5).map((c) => c.name).join(', ');
+      const director = formatPersonList(directorRaw.slice(0, 2).join('||SEP||'), 2);
+      const cast = formatPersonList((detail.credits?.cast || []).slice(0, 5).map((c) => c.name).join('||SEP||'), 5);
       const genres = (detail.genres || []).map((g) => mapITunesGenreToJP(g.name) || g.name).filter(Boolean);
       const countries = (detail.production_countries || [])
         .map((c) => ISO_TO_COUNTRY_JP[c.iso_3166_1] || normalizeCountryName(c.name))
         .filter(Boolean);
+      const companies = (detail.production_companies || []).map((c) => c.name).filter(Boolean);
       const episodes = isTV && detail.number_of_episodes ? `全${detail.number_of_episodes}話` : '';
 
+      const isJapanese = countries.includes('日本');
       return {
-        posterUrl, releaseYear, jpReleaseYear, director, cast,
+        posterUrl, releaseYear, jpReleaseYear, runtime, director, cast,
+        production: companies.length ? formatCompanyList(companies.slice(0, 4).join('||SEP||'), 4) : '',
+        studio: isJapanese && companies.length ? formatCompanyList(companies.slice(0, 2).join('||SEP||'), 2) : '',
+        distributor: '',
         synopsis: detail.overview || '',
         genres: Array.from(new Set(genres)),
         countries: Array.from(new Set(countries)),
@@ -1688,10 +2037,12 @@
           const item = (data && Array.isArray(data.results) && data.results[0]) || null;
           if (!item) return resolve(null);
           const rawArt = item.artworkUrl100 || item.artworkUrl60 || '';
+          const runtime = item.trackTimeMillis ? Math.round(item.trackTimeMillis / 60000) : '';
           resolve({
             posterUrl: rawArt ? rawArt.replace(/100x100bb|60x60bb/g, '600x600bb') : '',
             releaseYear: item.releaseDate ? String(item.releaseDate).slice(0, 4) : '',
-            director: item.artistName || '',
+            runtime: runtime > 0 ? runtime : '',
+            director: formatPersonList(item.artistName || '', 2),
             synopsis: item.longDescription || item.shortDescription || '',
             genreJP: mapITunesGenreToJP(item.primaryGenreName || '')
           });
@@ -1703,7 +2054,11 @@
     }
 
     async function fetchCombinedMovieMetadata(title, category = 'movie') {
-      const res = { posterUrl: '', releaseYear: '', jpReleaseYear: '', director: '', cast: '', synopsis: '', genres: [], countries: [], officialUrl: '', episodes: '', sources: [] };
+      const res = {
+        posterUrl: '', releaseYear: '', jpReleaseYear: '', runtime: '',
+        director: '', cast: '', distributor: '', studio: '', production: '',
+        synopsis: '', genres: [], countries: [], officialUrl: '', episodes: '', sources: []
+      };
       const tmdbKey = (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim();
       if (tmdbKey) {
         try {
@@ -1722,6 +2077,7 @@
         if (!res.posterUrl && itunesJP.posterUrl) res.posterUrl = itunesJP.posterUrl;
         if (!res.releaseYear && itunesJP.releaseYear) res.releaseYear = itunesJP.releaseYear;
         if (!res.jpReleaseYear && itunesJP.releaseYear) res.jpReleaseYear = itunesJP.releaseYear;
+        if (!res.runtime && itunesJP.runtime) res.runtime = itunesJP.runtime;
         if (!res.director && itunesJP.director) res.director = itunesJP.director;
         if (!res.synopsis && itunesJP.synopsis) res.synopsis = itunesJP.synopsis;
         if (!res.genres.length && itunesJP.genreJP) res.genres.push(itunesJP.genreJP);
@@ -1731,8 +2087,14 @@
         if (!res.posterUrl && wiki.posterUrl) res.posterUrl = wiki.posterUrl;
         if (!res.releaseYear && wiki.releaseYear) res.releaseYear = wiki.releaseYear;
         if (!res.jpReleaseYear && wiki.jpReleaseYear) res.jpReleaseYear = wiki.jpReleaseYear;
-        if (!res.director && wiki.director) res.director = wiki.director;
-        if (!res.cast && wiki.cast) res.cast = wiki.cast;
+        if (!res.runtime && wiki.runtime) res.runtime = wiki.runtime;
+        // 日本語表記（カタカナ中黒）の監督・俳優はWikipediaを優先して補完
+        if (wiki.director && (!res.director || /^[A-Za-z\s,.-]+$/.test(res.director))) res.director = wiki.director;
+        if (wiki.cast && (!res.cast || /^[A-Za-z\s,.-]+$/.test(res.cast))) res.cast = wiki.cast;
+        // 日本配給・邦画制作プロ・製作幹事はWikipediaの日本語情報が最も詳しいので優先反映
+        if (wiki.distributor) res.distributor = wiki.distributor;
+        if (wiki.studio) res.studio = wiki.studio;
+        if (wiki.production) res.production = wiki.production;
         if (wiki.synopsis && (!res.synopsis || wiki.synopsis.length > res.synopsis.length)) res.synopsis = wiki.synopsis;
         if (!res.countries.length && wiki.countries?.length) res.countries = wiki.countries;
         if (!res.officialUrl && wiki.officialUrl) res.officialUrl = wiki.officialUrl;
@@ -1742,31 +2104,59 @@
       return res;
     }
 
-    function cleanWikiMarkup(text) {
+    // Wikiマークアップ除去（リスト区切りを ||SEP|| として残し、中黒「・」は一切壊さない）
+    function cleanWikiMarkupPreserveList(text) {
       if (!text) return '';
       return text
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '')
         .replace(/<ref[^>]*\/>/gi, '')
-        .replace(/<br\s*\/?>/gi, ', ')
+        .replace(/\{\{\s*(?:Plainlist|Unbulleted list|Ubl|Flatlist|Hlist)\s*\|([\s\S]*?)\}\}/gi, (_, inner) =>
+          inner.replace(/\n?\s*\*\s*/g, '||SEP||').replace(/\|/g, '||SEP||')
+        )
+        .replace(/<br\s*\/?>/gi, '||SEP||')
+        .replace(/\n\s*\*\s*/g, '||SEP||')
+        .replace(/\n+/g, '||SEP||')
         .replace(/\{\{(?:仮リンク|Ill2?)\|([^|}]+)[^}]*\}\}/gi, '$1')
+        .replace(/\{\{(?:Lang|Lang-en|Small|Smaller)\|[^|}]*\|([^|}]+)\}\}/gi, '$1')
         .replace(/\{\{[^{}]*\}\}/g, '')
         .replace(/\[\[([^|\]]+\|)?([^\]]+)\]\]/g, '$2')
         .replace(/'''?/g, '')
         .replace(/\s+/g, ' ')
-        .replace(/,\s*,/g, ',')
-        .replace(/^,\s*|\s*,$/g, '')
         .trim();
     }
 
-    function extractInfoboxField(wikitext, fieldNames) {
+    function extractRawInfoboxField(wikitext, fieldNames) {
       if (!wikitext) return '';
       for (const name of fieldNames) {
-        const regex = new RegExp(`\\|\\s*${name}\\s*=\\s*([^\\n]+(?:\\n(?![|\\}])[^\\n]+)*)`, 'i');
+        const regex = new RegExp(`\\|\\s*${name}\\s*=\\s*([^\\n]*(?:\\n(?![|\\}])[^\\n]*)*)`, 'i');
         const m = wikitext.match(regex);
+        if (m && m[1] && m[1].trim()) {
+          return cleanWikiMarkupPreserveList(m[1]);
+        }
+      }
+      return '';
+    }
+
+    function extractRuntimeFromWiki(wikitext, extract) {
+      const rawField = extractRawInfoboxField(wikitext, ['上映時間', '時間', '放送時間']);
+      const fromField = parseRuntimeMinutes(rawField);
+      if (fromField) return fromField;
+
+      const m = (wikitext + '\n' + extract).match(/(?:上映時間|本編)[^\n。]{0,16}?(\d{2,3})\s*分/);
+      if (m) return parseInt(m[1], 10);
+      return '';
+    }
+
+    // 本文やスタッフ節からも製作幹事・制作プロダクション・配給を補助抽出
+    function extractCompanyFromBody(text, labels) {
+      if (!text) return '';
+      for (const label of labels) {
+        const regex = new RegExp(`(?:^|[\\n・*\\s])${label}\\s*[:：\\-－]\\s*([^\\n。]+)`, 'm');
+        const m = text.match(regex);
         if (m && m[1]) {
-          const cleaned = cleanWikiMarkup(m[1]);
-          if (cleaned) return cleaned.split(/[、,・]/).map((s) => s.trim()).filter(Boolean).slice(0, 5).join(', ');
+          const cleaned = formatCompanyList(m[1], 4);
+          if (cleaned) return cleaned;
         }
       }
       return '';
@@ -1774,32 +2164,74 @@
 
     async function fetchMovieFromWikipediaJP(query, category) {
       const hint = category === 'drama' ? 'テレビドラマ' : category === 'anime' ? 'アニメ' : '映画';
-      const sRes = await fetch(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${query} ${hint}`)}&srlimit=1&format=json&origin=*`);
+      const sRes = await fetch(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${query} ${hint}`)}&srlimit=2&format=json&origin=*`);
       const sJson = await sRes.json();
-      const hit = sJson?.query?.search?.[0];
+      let hit = sJson?.query?.search?.[0];
+      if (!hit) {
+        const retry = await fetch(`https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&format=json&origin=*`);
+        const rJson = await retry.json();
+        hit = rJson?.query?.search?.[0];
+      }
       if (!hit) return null;
+
       const dRes = await fetch(`https://ja.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(hit.title)}&prop=extracts|pageimages|revisions&rvprop=content&rvslots=main&explaintext=1&pithumbsize=600&format=json&origin=*`);
       const dJson = await dRes.json();
       const page = Object.values(dJson?.query?.pages || {})[0];
       if (!page || page.missing) return null;
+
       const wikitext = page.revisions?.[0]?.slots?.main?.['*'] || '';
       const extract = page.extract || '';
       const yearMatch = (wikitext + ' ' + extract).match(/(19\d{2}|20\d{2})/);
-      const rawCountry = extractInfoboxField(wikitext, ['製作国', '制作国', '国']);
-      const countries = rawCountry ? Array.from(new Set(rawCountry.split(/[,、\/・]/).map(normalizeCountryName).filter(Boolean))) : [];
+
+      // 製作国
+      const rawCountry = extractRawInfoboxField(wikitext, ['製作国', '制作国', '国']);
+      const countries = rawCountry
+        ? Array.from(new Set(rawCountry.split(/(?:\|\|SEP\|\||[,、\/])/).map(normalizeCountryName).filter(Boolean)))
+        : [];
+      const isJapanese = countries.includes('日本');
+
+      // 監督・俳優（「・」を保持して外国人名を正しく整形）
+      const director = formatPersonList(extractRawInfoboxField(wikitext, ['監督', '演出', 'シリーズ監督', '総監督']), 3);
+      const cast = formatPersonList(extractRawInfoboxField(wikitext, ['出演者', '出演', '声の出演', 'キャスト']), 6);
+
+      // 上映時間
+      const runtime = extractRuntimeFromWiki(wikitext, extract);
+
+      // 製作・制作・配給会社
+      let distributor = formatCompanyList(extractRawInfoboxField(wikitext, ['配給', '配給会社', '日本配給']), 4);
+      if (!distributor) distributor = extractCompanyFromBody(extract, ['配給', '配給会社', '日本配給']);
+
+      let studio = formatCompanyList(extractRawInfoboxField(wikitext, ['制作プロダクション', 'アニメーション制作', '制作会社', '制作']), 4);
+      if (!studio) studio = extractCompanyFromBody(extract, ['制作プロダクション', '制作会社', 'アニメーション制作']);
+
+      let production = formatCompanyList(extractRawInfoboxField(wikitext, ['製作幹事', '製作会社', '製作']), 4);
+      if (!production) production = extractCompanyFromBody(extract, ['製作幹事', '製作委員会', '製作会社', '製作']);
+
+      // 邦画で制作プロダクション欄が空でも製作会社欄に入っている場合は整理
+      if (isJapanese && !studio && production && /プロダクション|スタジオ|東宝映画|松竹撮影所/.test(production)) {
+        studio = production;
+      }
+
       const officialMatch = wikitext.match(/\|\s*(?:公式サイト|公式ウェブサイト|website|url)\s*=\s*(https?:\/\/[^\s|\]\}]+)/i);
       const sectionMatch = extract.match(/==\s*(?:あらすじ|ストーリー|概要)\s*==\s*\n+([\s\S]*?)(?:\n==|$)/);
       const synopsis = sectionMatch && sectionMatch[1]
         ? sectionMatch[1].replace(/\n+/g, ' ').trim().slice(0, 300)
         : extract.slice(0, 260);
+
+      const episodesRaw = extractRawInfoboxField(wikitext, ['話数', '放送回数']).replace(/\|\|SEP\|\|/g, ' ').trim();
+
       return {
         posterUrl: page.thumbnail?.source || '',
         releaseYear: yearMatch ? yearMatch[1] : '',
         jpReleaseYear: yearMatch ? yearMatch[1] : '',
-        director: extractInfoboxField(wikitext, ['監督', '演出', '総監督']),
-        cast: extractInfoboxField(wikitext, ['出演者', '出演', '声の出演', 'キャスト']),
+        runtime,
+        director,
+        cast,
+        distributor,
+        studio,
+        production,
         countries,
-        episodes: extractInfoboxField(wikitext, ['話数', '放送回数']),
+        episodes: episodesRaw,
         synopsis,
         officialUrl: officialMatch ? officialMatch[1] : ''
       };
@@ -1818,8 +2250,12 @@
         if (info.posterUrl) { document.getElementById('input-poster-url').value = info.posterUrl; updatePosterPreview(info.posterUrl); }
         if (info.releaseYear) document.getElementById('input-release-year').value = info.releaseYear;
         if (info.jpReleaseYear) document.getElementById('input-jp-release-year').value = info.jpReleaseYear;
+        if (info.runtime) document.getElementById('input-runtime').value = info.runtime;
         if (info.director) document.getElementById('input-director').value = info.director;
         if (info.cast) document.getElementById('input-cast').value = info.cast;
+        if (info.distributor) document.getElementById('input-distributor').value = info.distributor;
+        if (info.studio) document.getElementById('input-studio').value = info.studio;
+        if (info.production) document.getElementById('input-production').value = info.production;
         if (info.synopsis) document.getElementById('input-synopsis').value = info.synopsis;
         if (info.episodes && document.getElementById('input-category').value !== 'movie') {
           if (!document.getElementById('input-episodes').value) document.getElementById('input-episodes').value = info.episodes;
@@ -1874,8 +2310,12 @@
         updatePosterPreview(m.posterUrl || '');
         document.getElementById('input-release-year').value = m.releaseYear || '';
         document.getElementById('input-jp-release-year').value = m.jpReleaseYear || '';
+        document.getElementById('input-runtime').value = parseRuntimeMinutes(m.runtime) || '';
         document.getElementById('input-director').value = m.director || '';
         document.getElementById('input-cast').value = m.cast || '';
+        document.getElementById('input-distributor').value = m.distributor || '';
+        document.getElementById('input-studio').value = m.studio || '';
+        document.getElementById('input-production').value = m.production || '';
         document.getElementById('input-synopsis').value = m.synopsis || '';
         syncRating(m.rating ?? 4.0);
         document.getElementById('input-date').value = normalizeDateOnly(m.watchDate) || formatDateYMD(new Date());
@@ -1899,7 +2339,7 @@
         syncRating(4.0);
         document.getElementById('input-date').value = formatDateYMD(new Date());
         formSelectedFormats = ['通常'];
-        formSelectedGenres = cat === 'anime' ? ['アニメ'] : [];
+        formSelectedGenres = cat === 'anime' && allGenres.includes('アニメ') ? ['アニメ'] : [];
         formSelectedBrands = [];
         formSelectedElements = [];
         formSelectedCountries = [];
@@ -1928,8 +2368,12 @@
         posterUrl: document.getElementById('input-poster-url').value.trim(),
         releaseYear: document.getElementById('input-release-year').value.trim(),
         jpReleaseYear: document.getElementById('input-jp-release-year').value.trim(),
+        runtime: parseRuntimeMinutes(document.getElementById('input-runtime').value),
         director: document.getElementById('input-director').value.trim(),
         cast: document.getElementById('input-cast').value.trim(),
+        distributor: document.getElementById('input-distributor').value.trim(),
+        studio: document.getElementById('input-studio').value.trim(),
+        production: document.getElementById('input-production').value.trim(),
         synopsis: document.getElementById('input-synopsis').value.trim(),
         rating: Math.max(0, Math.min(5, Math.round((parseFloat(document.getElementById('input-rating-number').value) || 0) * 10) / 10)),
         watchDate: normalizeDateOnly(document.getElementById('input-date').value) || formatDateYMD(new Date()),
@@ -2036,9 +2480,16 @@
       const yearsText = m.releaseYear
         ? (m.jpReleaseYear && m.jpReleaseYear !== m.releaseYear ? `${m.releaseYear}年（日本上映: ${m.jpReleaseYear}年）` : `${m.releaseYear}年`)
         : (m.jpReleaseYear ? `日本上映: ${m.jpReleaseYear}年` : '');
+      const rt = parseRuntimeMinutes(m.runtime);
+      const runtimeText = rt ? `${rt}分（${formatMinutesToHM(rt)}）` : '';
+
       setRow('detail-series-row', 'detail-series', [m.season, m.episodes, m.watchStatus].filter(Boolean).join(' / '));
       setRow('detail-years-row', 'detail-years', yearsText);
+      setRow('detail-runtime-row', 'detail-runtime', runtimeText);
       setRow('detail-countries-row', 'detail-countries', (m.countries || []).join(' / '));
+      setRow('detail-distributor-row', 'detail-distributor', m.distributor || '');
+      setRow('detail-studio-row', 'detail-studio', m.studio || '');
+      setRow('detail-production-row', 'detail-production', m.production || '');
       setRow('detail-brands-row', 'detail-brands', (m.brands || []).join(' / '));
       setRow('detail-elements-row', 'detail-elements', (m.elements || []).join(' / '));
       setRow('detail-director-row', 'detail-director', m.director || '');
@@ -2071,7 +2522,9 @@
 
     function openMigrationModal() { updateMissingPosterCount(); document.getElementById('migration-modal').classList.remove('hidden'); }
     function closeMigrationModal() { document.getElementById('migration-modal').classList.add('hidden'); }
-    function updateMissingPosterCount() { document.getElementById('missing-poster-count').textContent = movies.filter((m) => !m.posterUrl).length; }
+    function updateMissingPosterCount() {
+      document.getElementById('missing-poster-count').textContent = movies.filter((m) => !m.posterUrl || !parseRuntimeMinutes(m.runtime)).length;
+    }
 
     function handleMigrationFile(e) {
       const f = e.target.files?.[0]; if (!f) return;
@@ -2228,7 +2681,7 @@
           return;
         }
         const splitTags = (k, pool, normalizer) => g(k)
-          ? g(k).split(/[,、\/・]/).map((s) => (normalizer ? normalizer(s) : s.trim())).filter(Boolean).map((t) => { if (!pool.includes(t)) pool.push(t); return t; })
+          ? g(k).split(/[,、\/]/).map((s) => (normalizer ? normalizer(s) : s.trim())).filter(Boolean).map((t) => { if (!pool.includes(t)) pool.push(t); return t; })
           : [];
         const rawRating = parseFloat(g('rating'));
         const rating = Number.isNaN(rawRating) ? 3.5 : Math.max(0, Math.min(5, Math.round(rawRating * 10) / 10));
@@ -2243,8 +2696,12 @@
           rating,
           releaseYear: g('releaseYear'),
           jpReleaseYear: g('jpReleaseYear'),
+          runtime: parseRuntimeMinutes(g('runtime')),
           director: g('director'),
           cast: g('cast'),
+          distributor: g('distributor'),
+          studio: g('studio'),
+          production: g('production'),
           genres: splitTags('genres', allGenres),
           brands: splitTags('brands', allBrands),
           elements: splitTags('elements', allElements),
@@ -2268,8 +2725,8 @@
 
     async function startBulkPosterFetch() {
       if (isBulkFetching) return;
-      const targets = movies.filter((m) => !m.posterUrl);
-      if (!targets.length) return showToast('ポスター未設定の作品はありません');
+      const targets = movies.filter((m) => !m.posterUrl || !parseRuntimeMinutes(m.runtime) || (!m.distributor && !m.production && !m.studio));
+      if (!targets.length) return showToast('未設定の作品はありません');
       isBulkFetching = true; bulkFetchAbortRequested = false;
       document.getElementById('bulk-fetch-btn').disabled = true;
       document.getElementById('bulk-fetch-stop-btn').classList.remove('hidden');
@@ -2282,7 +2739,15 @@
         document.getElementById('bulk-fetch-count-text').textContent = `${i + 1} / ${targets.length}`;
         document.getElementById('bulk-fetch-bar').style.width = `${Math.round(((i + 1) / targets.length) * 100)}%`;
         const info = await fetchCombinedMovieMetadata(m.title, normalizeCategory(m.category));
-        if (info.posterUrl) { m.posterUrl = info.posterUrl; updated++; saveToStorage(); }
+        let changed = false;
+        if (!m.posterUrl && info.posterUrl) { m.posterUrl = info.posterUrl; changed = true; }
+        if (!parseRuntimeMinutes(m.runtime) && info.runtime) { m.runtime = info.runtime; changed = true; }
+        if (!m.distributor && info.distributor) { m.distributor = info.distributor; changed = true; }
+        if (!m.studio && info.studio) { m.studio = info.studio; changed = true; }
+        if (!m.production && info.production) { m.production = info.production; changed = true; }
+        if (!m.director && info.director) { m.director = info.director; changed = true; }
+        if (!m.cast && info.cast) { m.cast = info.cast; changed = true; }
+        if (changed) { updated++; saveToStorage(); }
         await new Promise((r) => setTimeout(r, 300));
       }
       isBulkFetching = false;
@@ -2298,10 +2763,14 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cinelog_${formatDateYMD(new Date())}.json`; a.click();
     }
     function exportCSV() {
-      const headers = ['タイトル', 'カテゴリ', '鑑賞日', '評価', '製作年', 'ジャンル', 'ブランド', '成分', '製作国', '感想'];
+      const headers = ['タイトル', 'カテゴリ', '鑑賞日', '評価', '製作年', '上映時間(分)', '監督', '主な俳優', '配給会社', '制作プロダクション', '製作・製作幹事', 'ジャンル', 'ブランド', '成分', '製作国', '感想'];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lines = [headers.map(esc).join(',')];
-      movies.forEach((m) => lines.push([m.title, m.category, formatDisplayDate(m.watchDate), m.rating, m.releaseYear, (m.genres || []).join('/'), (m.brands || []).join('/'), (m.elements || []).join('/'), (m.countries || []).join('/'), m.notes].map(esc).join(',')));
+      movies.forEach((m) => lines.push([
+        m.title, m.category, formatDisplayDate(m.watchDate), m.rating, m.releaseYear,
+        parseRuntimeMinutes(m.runtime), m.director, m.cast, m.distributor, m.studio, m.production,
+        (m.genres || []).join('/'), (m.brands || []).join('/'), (m.elements || []).join('/'), (m.countries || []).join('/'), m.notes
+      ].map(esc).join(',')));
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `cinelog_${formatDateYMD(new Date())}.csv`; a.click();
     }
@@ -2313,14 +2782,26 @@
     function escapeHTML(str) {
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+
     let toastTimer = null;
-    function showToast(msg, isErr = false) {
+    function showToast(msg, isErr = false, undoCallback = null) {
       const t = document.getElementById('toast');
+      const actionBtn = document.getElementById('toast-action-btn');
       document.getElementById('toast-message').textContent = msg;
-      document.getElementById('toast-dot').className = `w-2 h-2 rounded-full ${isErr ? 'bg-rose-400' : 'bg-theater-gold'}`;
+      document.getElementById('toast-dot').className = `w-2 h-2 rounded-full shrink-0 ${isErr ? 'bg-rose-400' : 'bg-theater-gold'}`;
+      if (typeof undoCallback === 'function') {
+        actionBtn.classList.remove('hidden');
+        actionBtn.onclick = () => {
+          t.classList.add('hidden');
+          undoCallback();
+        };
+      } else {
+        actionBtn.classList.add('hidden');
+        actionBtn.onclick = null;
+      }
       t.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), undoCallback ? 5000 : 3000);
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
