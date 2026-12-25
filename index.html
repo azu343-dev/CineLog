@@ -188,7 +188,6 @@
             >
               <option value="record">記録順（鑑賞日）</option>
               <option value="rating">評価順</option>
-              <option value="year_rating">製作年ごとの評価順</option>
               <option value="release">公開順（製作年）</option>
             </select>
 
@@ -206,64 +205,140 @@
           </div>
         </div>
 
-        <!-- フィルターチップ群 -->
+        <!-- 統合絞り込みボタン & 適用中フィルターチップ -->
         <div class="flex flex-wrap items-center gap-2 pt-1">
-          <div class="inline-flex rounded-xl bg-theater-bg p-1 border border-theater-border">
-            <button onclick="setMethodFilter('all')" data-method-filter="all" class="method-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-theater-card text-white transition-all">すべて</button>
-            <button onclick="setMethodFilter('映画館')" data-method-filter="映画館" class="method-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">映画館</button>
-            <button onclick="setMethodFilter('配信')" data-method-filter="配信" class="method-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">配信</button>
-            <button onclick="setMethodFilter('その他')" data-method-filter="その他" class="method-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">その他</button>
-          </div>
-
-          <select id="year-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべての製作年</option>
-          </select>
-
-          <select id="format-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべてのフォーマット</option>
-            <option value="通常">通常</option>
-            <option value="IMAX">IMAX</option>
-            <option value="Dolby Cinema">Dolby Cinema</option>
-            <option value="Dolby Atmos">Dolby Atmos</option>
-            <option value="4DX">4DX</option>
-            <option value="MX4D">MX4D</option>
-            <option value="ScreenX">ScreenX</option>
-            <option value="字幕">字幕</option>
-            <option value="吹替">吹替</option>
-          </select>
-
-          <select id="genre-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべてのジャンル</option>
-          </select>
-
-          <select id="brand-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべてのブランド・シリーズ</option>
-          </select>
-
-          <select id="element-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべての成分</option>
-          </select>
-
-          <select id="country-filter" onchange="renderMovies()" class="px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
-            <option value="all">すべての製作国</option>
-          </select>
-
-          <button id="rec-filter-btn" onclick="toggleRecFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs font-medium text-slate-300 hover:border-emerald-400/50 transition-all">
-            <svg id="rec-filter-icon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+          <button
+            type="button"
+            id="filter-panel-toggle-btn"
+            onclick="toggleUnifiedFilterPanel()"
+            aria-expanded="false"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-theater-bg hover:bg-theater-card border border-theater-border text-xs font-semibold text-slate-200 transition-all"
+          >
+            <svg class="w-4 h-4 text-theater-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
-            <span>おすすめのみ</span>
+            <span>絞り込み</span>
+            <span id="active-filter-badge" class="hidden px-1.5 py-0.5 rounded-md bg-theater-gold text-theater-bg text-[10px] font-bold leading-none">0</span>
+            <svg id="filter-panel-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
-          <button id="fav-filter-btn" onclick="toggleFavFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theater-bg border border-theater-border text-xs font-medium text-slate-300 hover:border-rose-400/50 transition-all">
-            <svg id="fav-filter-icon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            <span>お気に入りのみ</span>
+          <!-- 適用中の絞り込み条件チップ（設定中のみ表示） -->
+          <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+
+          <button
+            type="button"
+            id="clear-all-filters-inline-btn"
+            onclick="resetAllFilters()"
+            class="hidden px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-300 hover:bg-rose-500/10 transition-colors"
+          >
+            条件をクリア
           </button>
 
           <div class="ml-auto text-xs text-slate-400">
             <span id="filtered-count" class="font-semibold text-slate-200">0</span> 件表示
+          </div>
+        </div>
+
+        <!-- 統合絞り込みパネル（1つのパネルから全項目を絞り込み） -->
+        <div id="unified-filter-panel" class="hidden bg-theater-bg/90 border border-theater-border rounded-2xl p-4 space-y-4 animate-fade-in">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <!-- 鑑賞方法 -->
+            <div class="sm:col-span-2 lg:col-span-3 space-y-1.5">
+              <label class="block text-[11px] font-semibold text-slate-400">鑑賞方法</label>
+              <div class="inline-flex flex-wrap rounded-xl bg-theater-surface p-1 border border-theater-border">
+                <button type="button" onclick="setMethodFilter('all')" data-method-filter="all" class="method-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-theater-card text-white transition-all">すべて</button>
+                <button type="button" onclick="setMethodFilter('映画館')" data-method-filter="映画館" class="method-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">映画館</button>
+                <button type="button" onclick="setMethodFilter('配信')" data-method-filter="配信" class="method-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">配信</button>
+                <button type="button" onclick="setMethodFilter('その他')" data-method-filter="その他" class="method-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all">その他</button>
+              </div>
+            </div>
+
+            <!-- 製作年 -->
+            <div class="space-y-1">
+              <label for="year-filter" class="block text-[11px] font-semibold text-slate-400">製作年</label>
+              <select id="year-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+              </select>
+            </div>
+
+            <!-- 上映フォーマット -->
+            <div class="space-y-1">
+              <label for="format-filter" class="block text-[11px] font-semibold text-slate-400">上映フォーマット</label>
+              <select id="format-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+                <option value="通常">通常</option>
+                <option value="IMAX">IMAX</option>
+                <option value="Dolby Cinema">Dolby Cinema</option>
+                <option value="Dolby Atmos">Dolby Atmos</option>
+                <option value="4DX">4DX</option>
+                <option value="MX4D">MX4D</option>
+                <option value="ScreenX">ScreenX</option>
+                <option value="字幕">字幕</option>
+                <option value="吹替">吹替</option>
+              </select>
+            </div>
+
+            <!-- ジャンル -->
+            <div class="space-y-1">
+              <label for="genre-filter" class="block text-[11px] font-semibold text-slate-400">ジャンル</label>
+              <select id="genre-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+              </select>
+            </div>
+
+            <!-- ブランド・シリーズ -->
+            <div class="space-y-1">
+              <label for="brand-filter" class="block text-[11px] font-semibold text-slate-400">ブランド・シリーズ</label>
+              <select id="brand-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+              </select>
+            </div>
+
+            <!-- 成分 -->
+            <div class="space-y-1">
+              <label for="element-filter" class="block text-[11px] font-semibold text-slate-400">成分</label>
+              <select id="element-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+              </select>
+            </div>
+
+            <!-- 製作国 -->
+            <div class="space-y-1">
+              <label for="country-filter" class="block text-[11px] font-semibold text-slate-400">製作国</label>
+              <select id="country-filter" onchange="renderMovies()" class="w-full px-3 py-2 rounded-xl bg-theater-surface border border-theater-border text-xs text-slate-200 focus:outline-none focus:border-theater-gold/70 cursor-pointer">
+                <option value="all">すべて</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- おすすめ / お気に入り & リセット・閉じる -->
+          <div class="pt-3 border-t border-theater-border/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="rec-filter-btn" onclick="toggleRecFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theater-surface border border-theater-border text-xs font-medium text-slate-300 hover:border-emerald-400/50 transition-all">
+                <svg id="rec-filter-icon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                </svg>
+                <span>おすすめのみ</span>
+              </button>
+
+              <button type="button" id="fav-filter-btn" onclick="toggleFavFilter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-theater-surface border border-theater-border text-xs font-medium text-slate-300 hover:border-rose-400/50 transition-all">
+                <svg id="fav-filter-icon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+                <span>お気に入りのみ</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="resetAllFilters()" class="px-3 py-1.5 rounded-xl bg-theater-surface hover:bg-theater-card border border-theater-border text-xs font-medium text-slate-300 hover:text-white transition-colors">
+                条件をすべてリセット
+              </button>
+              <button type="button" onclick="toggleUnifiedFilterPanel(false)" class="px-3.5 py-1.5 rounded-xl bg-theater-gold hover:bg-theater-goldHover text-theater-bg text-xs font-bold transition-colors">
+                閉じる
+              </button>
+            </div>
           </div>
         </div>
 
@@ -491,11 +566,24 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
             <button type="button" onclick="openExternalMovieLink('filmarks')" class="px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-amber-300">Filmarksで検索</button>
+            <button type="button" onclick="toggleFilmarksPastePanel()" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] text-amber-200 font-medium">Filmarksから貼り付け入力</button>
             <button type="button" onclick="openExternalMovieLink('tmdb')" class="px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-sky-300">TMDBで検索</button>
             <button type="button" id="official-site-btn" onclick="openExternalMovieLink('official')" class="px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-slate-300">
               <span id="official-site-label">公式サイトを検索</span>
             </button>
             <button type="button" onclick="openExternalMovieLink('wikipedia')" class="px-2.5 py-1 rounded-lg bg-theater-bg hover:bg-theater-card border border-theater-border text-[11px] text-slate-300">Wikipediaで開く</button>
+          </div>
+          <!-- Filmarksページ貼り付け自動解析パネル -->
+          <div id="filmarks-paste-panel" class="hidden bg-theater-bg border border-amber-500/30 rounded-xl p-3 space-y-2 animate-fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] text-amber-200 font-semibold">Filmarksの作品ページをコピーして貼り付けると自動で各欄へ入力します</p>
+              <button type="button" onclick="toggleFilmarksPastePanel(false)" class="text-xs text-slate-400 hover:text-white">✕</button>
+            </div>
+            <textarea id="filmarks-paste-textarea" rows="3" placeholder="Filmarksの作品ページのテキスト（公開日・上映時間・製作国・監督・出演者・あらすじ等）をそのまま貼り付け..." class="w-full px-3 py-2 rounded-lg bg-theater-surface border border-theater-border text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-y"></textarea>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="document.getElementById('filmarks-paste-textarea').value=''" class="px-2.5 py-1 rounded-lg text-[11px] text-slate-400 hover:text-white">クリア</button>
+              <button type="button" onclick="applyFilmarksPastedText()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-theater-bg text-xs font-bold">解析してフォームに反映</button>
+            </div>
           </div>
           <div id="auto-fetch-status" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
         </div>
@@ -569,7 +657,7 @@
 
           <div>
             <label for="input-synopsis" class="block text-[11px] font-medium text-slate-400 mb-1">あらすじ</label>
-            <textarea id="input-synopsis" rows="2" placeholder="作品のあらすじ..." class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white resize-y"></textarea>
+            <textarea id="input-synopsis" rows="4" placeholder="作品のあらすじ..." class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-white leading-relaxed resize-y"></textarea>
           </div>
         </div>
 
@@ -749,7 +837,7 @@
 
         <div id="detail-synopsis-wrap" class="hidden">
           <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">あらすじ</h3>
-          <p id="detail-synopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-theater-bg/40 p-3.5 rounded-xl border border-theater-border/50"></p>
+          <p id="detail-synopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-wrap bg-theater-bg/40 p-3.5 rounded-xl border border-theater-border/50"></p>
         </div>
 
         <div>
@@ -765,7 +853,15 @@
 
       <div class="px-5 py-3.5 border-t border-theater-border flex items-center justify-between gap-2 shrink-0">
         <button id="detail-delete-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">削除</button>
-        <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-theater-gold hover:bg-theater-goldHover text-theater-bg text-xs font-bold">編集する</button>
+        <div class="flex items-center gap-2">
+          <button id="detail-duplicate-btn" class="px-3.5 py-2 rounded-xl bg-theater-card hover:bg-slate-800 border border-theater-border text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-theater-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>複製する</span>
+          </button>
+          <button id="detail-edit-btn" class="px-4 py-2 rounded-xl bg-theater-gold hover:bg-theater-goldHover text-theater-bg text-xs font-bold">編集する</button>
+        </div>
       </div>
     </div>
   </div>
@@ -774,50 +870,79 @@
   <div id="delete-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
     <div class="bg-theater-surface border border-theater-border rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-fade-in">
       <h3 class="text-base font-bold text-white mb-2">記録を削除しますか？</h3>
-      <p class="text-xs text-slate-400 mb-5">「<span id="delete-target-title" class="text-slate-200 font-semibold"></span>」を削除します。</p>
+      <p class="text-xs text-slate-400 mb-5 leading-relaxed">
+        「<span id="delete-target-title" class="text-slate-200 font-semibold"></span>」の鑑賞記録を削除します。この操作は取り消せません。
+      </p>
       <div class="flex justify-end gap-2">
-        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl bg-theater-card text-xs font-medium text-slate-300">キャンセル</button>
-        <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-xs font-bold text-white">削除する</button>
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl bg-theater-card hover:bg-slate-800 text-xs font-medium text-slate-300 transition-colors">
+          キャンセル
+        </button>
+        <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition-colors">
+          削除する
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- データ移行モーダル -->
+  <!-- データ移行 / インポート・エクスポートモーダル -->
   <div id="migration-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm">
     <div class="bg-theater-surface border border-theater-border rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl animate-fade-in">
       <div class="px-5 py-4 border-b border-theater-border flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-white">データ移行 / バックアップ</h3>
-          <p class="text-[11px] text-slate-400">CSV/JSONインポート・エクスポート・ポスター＆作品情報一括補完</p>
+          <p class="text-[11px] text-slate-400">「キログ」等の外部アプリからのCSV/JSONインポート・情報一括補完</p>
         </div>
-        <button onclick="closeMigrationModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        <button onclick="closeMigrationModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-theater-card">✕</button>
       </div>
+
       <div class="p-5 space-y-5 overflow-y-auto flex-1">
         <div class="space-y-3">
           <h4 class="text-sm font-bold text-theater-gold">1. 外部データ（CSV / JSON）の読み込み</h4>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            キログ等から書き出したCSV・JSONファイルを選択するか、テキストを直接貼り付けてください。
+          </p>
+
           <div class="flex flex-col sm:flex-row gap-2">
-            <label class="flex-1 py-2.5 px-4 rounded-xl bg-theater-gold/10 border border-theater-gold/30 text-xs font-semibold text-theater-gold text-center cursor-pointer">
+            <label class="flex-1 py-2.5 px-4 rounded-xl bg-theater-gold/10 hover:bg-theater-gold/20 border border-theater-gold/30 text-xs font-semibold text-theater-gold flex items-center justify-center gap-2 cursor-pointer transition-colors">
               <span>CSV / JSON ファイルを選択</span>
               <input type="file" id="migration-file-input" accept=".csv,.json,text/csv,application/json" onchange="handleMigrationFile(event)" class="hidden" />
             </label>
-            <button type="button" onclick="parsePastedText()" class="px-4 py-2.5 rounded-xl bg-theater-card border border-theater-border text-xs font-semibold text-slate-200">貼り付けたテキストを解析</button>
+            <button type="button" onclick="parsePastedText()" class="px-4 py-2.5 rounded-xl bg-theater-card hover:bg-slate-800 border border-theater-border text-xs font-semibold text-slate-200 transition-colors">
+              貼り付けたテキストを解析
+            </button>
           </div>
-          <textarea id="migration-paste-input" rows="3" class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 font-mono"></textarea>
+
+          <textarea
+            id="migration-paste-input"
+            rows="3"
+            placeholder="または、ここにCSVやJSONのテキストを直接貼り付けて「貼り付けたテキストを解析」を押してください..."
+            class="w-full px-3 py-2 rounded-xl bg-theater-bg border border-theater-border text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-theater-gold font-mono"
+          ></textarea>
         </div>
 
         <div id="mapping-section" class="hidden space-y-4 p-4 rounded-2xl bg-theater-bg border border-theater-border">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-white">2. カラムの割り当て</h4>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-blue/15 text-theater-blue font-semibold">検出: <span id="mapping-row-count">0</span> 件</span>
+            <h4 class="text-sm font-bold text-white">2. カラムの割り当て（マッピング）</h4>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-blue/15 text-theater-blue font-semibold">
+              検出データ: <span id="mapping-row-count">0</span> 件
+            </span>
           </div>
+
           <div id="mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-          <div id="mapping-preview" class="bg-theater-surface p-3 rounded-xl border border-theater-border/60 text-xs text-slate-300 space-y-1"></div>
+
+          <div class="bg-theater-surface p-3 rounded-xl border border-theater-border/60">
+            <p class="text-[11px] font-semibold text-slate-400 mb-1.5">先頭データのプレビュー</p>
+            <div id="mapping-preview" class="text-xs text-slate-300 space-y-1"></div>
+          </div>
+
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 border-t border-theater-border">
             <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input type="checkbox" id="skip-duplicates-check" checked class="w-4 h-4 accent-amber-400" />
-              <span>重複タイトルをスキップ</span>
+              <input type="checkbox" id="skip-duplicates-check" checked class="w-4 h-4 accent-amber-400 rounded" />
+              <span>すでに同じタイトルが存在する場合はスキップ</span>
             </label>
-            <button type="button" onclick="executeMappedImport()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-theater-gold to-amber-500 text-theater-bg text-xs font-bold">一括インポートを実行</button>
+            <button type="button" onclick="executeMappedImport()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-theater-gold to-amber-500 hover:from-theater-goldHover hover:to-amber-400 text-theater-bg text-xs font-bold shadow-lg transition-all">
+              一括インポートを実行
+            </button>
           </div>
         </div>
 
@@ -825,18 +950,36 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-bold text-theater-blue">ポスター・作品情報の一括自動補完</h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">ポスターや上映時間・配給/制作会社などが未設定の作品を自動で補完します。</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">ポスターや上映時間・配給会社が未設定の作品を自動で一括取得します。</p>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-bg border border-theater-border text-slate-300 shrink-0">未設定: <strong id="missing-poster-count" class="text-theater-gold">0</strong> 件</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-theater-bg border border-theater-border text-slate-300 shrink-0">
+              未設定: <strong id="missing-poster-count" class="text-theater-gold">0</strong> 件
+            </span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="bulk-fetch-btn" onclick="startBulkPosterFetch()" class="px-4 py-2.5 rounded-xl bg-theater-blue/15 border border-theater-blue/40 text-xs font-semibold text-theater-blue disabled:opacity-50">未設定の作品情報を一括取得</button>
-            <button type="button" id="bulk-fetch-stop-btn" onclick="stopBulkPosterFetch()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-semibold text-rose-300">中断する</button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="bulk-fetch-btn"
+              onclick="startBulkPosterFetch()"
+              class="px-4 py-2.5 rounded-xl bg-theater-blue/15 hover:bg-theater-blue/25 border border-theater-blue/40 text-xs font-semibold text-theater-blue transition-all disabled:opacity-50"
+            >
+              未設定の作品を一括取得
+            </button>
+            <button
+              type="button"
+              id="bulk-fetch-stop-btn"
+              onclick="stopBulkPosterFetch()"
+              class="hidden px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-semibold text-rose-300 transition-all"
+            >
+              中断する
+            </button>
           </div>
+
           <div id="bulk-fetch-progress-wrap" class="hidden space-y-1.5 bg-theater-bg p-3 rounded-xl border border-theater-border">
             <div class="flex items-center justify-between text-[11px]">
               <span id="bulk-fetch-status-text" class="text-slate-300 truncate pr-2">準備中...</span>
-              <span id="bulk-fetch-count-text" class="text-theater-gold font-semibold">0 / 0</span>
+              <span id="bulk-fetch-count-text" class="text-theater-gold font-semibold shrink-0">0 / 0</span>
             </div>
             <div class="w-full h-2 rounded-full bg-theater-surface overflow-hidden">
               <div id="bulk-fetch-bar" class="h-full bg-gradient-to-r from-sky-500 to-theater-gold transition-all duration-300" style="width: 0%"></div>
@@ -845,11 +988,17 @@
         </div>
 
         <div class="pt-4 border-t border-theater-border space-y-3">
-          <h4 class="text-sm font-bold text-white">バックアップ（エクスポート）</h4>
+          <h4 class="text-sm font-bold text-white">現在の記録をエクスポート（バックアップ）</h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-theater-bg border border-theater-border text-xs font-semibold text-theater-blue">JSON保存</button>
-            <button onclick="exportCSV()" class="py-2.5 px-3 rounded-xl bg-theater-bg border border-theater-border text-xs font-semibold text-emerald-400">CSV保存</button>
-            <button onclick="copyBackupJSON()" class="py-2.5 px-3 rounded-xl bg-theater-bg border border-theater-border text-xs font-semibold text-theater-gold">JSONをコピー</button>
+            <button onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-theater-bg hover:bg-theater-card border border-theater-border text-xs font-semibold text-theater-blue transition-colors">
+              JSON保存
+            </button>
+            <button onclick="exportCSV()" class="py-2.5 px-3 rounded-xl bg-theater-bg hover:bg-theater-card border border-theater-border text-xs font-semibold text-emerald-400 transition-colors">
+              CSV保存
+            </button>
+            <button onclick="copyBackupJSON()" class="py-2.5 px-3 rounded-xl bg-theater-bg hover:bg-theater-card border border-theater-border text-xs font-semibold text-theater-gold transition-colors">
+              JSONをコピー
+            </button>
           </div>
         </div>
       </div>
@@ -1271,7 +1420,7 @@
       const years = Array.from(new Set(
         movies.map((m) => String(m.releaseYear || m.jpReleaseYear || '').trim()).filter((y) => /^\d{4}$/.test(y))
       )).sort((a, b) => Number(b) - Number(a));
-      select.innerHTML = `<option value="all">すべての製作年</option>` +
+      select.innerHTML = `<option value="all">すべて</option>` +
         years.map((y) => `<option value="${y}">${y}年</option>`).join('');
       select.value = years.includes(prev) ? prev : 'all';
     }
@@ -1290,13 +1439,7 @@
       const filterEl = document.getElementById(`${type}-filter`);
       if (filterEl) {
         const prev = filterEl.value || 'all';
-        const defaultLabels = {
-          genre: 'すべてのジャンル',
-          brand: 'すべてのブランド・シリーズ',
-          element: 'すべての成分',
-          country: 'すべての製作国'
-        };
-        filterEl.innerHTML = `<option value="all">${defaultLabels[type]}</option>` +
+        filterEl.innerHTML = `<option value="all">すべて</option>` +
           list.map((item) => `<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`).join('');
         filterEl.value = list.includes(prev) ? prev : 'all';
       }
@@ -1437,51 +1580,155 @@
 
     function toggleRecFilter() {
       onlyRecommended = !onlyRecommended;
-      document.getElementById('rec-filter-btn').classList.toggle('border-emerald-500/50', onlyRecommended);
-      document.getElementById('rec-filter-btn').classList.toggle('text-emerald-300', onlyRecommended);
+      const btn = document.getElementById('rec-filter-btn');
+      btn.classList.toggle('border-emerald-500/50', onlyRecommended);
+      btn.classList.toggle('bg-emerald-500/15', onlyRecommended);
+      btn.classList.toggle('text-emerald-300', onlyRecommended);
       renderMovies();
     }
 
     function toggleFavFilter() {
       onlyFavorites = !onlyFavorites;
-      document.getElementById('fav-filter-btn').classList.toggle('border-rose-500/50', onlyFavorites);
-      document.getElementById('fav-filter-btn').classList.toggle('text-rose-300', onlyFavorites);
+      const btn = document.getElementById('fav-filter-btn');
+      btn.classList.toggle('border-rose-500/50', onlyFavorites);
+      btn.classList.toggle('bg-rose-500/15', onlyFavorites);
+      btn.classList.toggle('text-rose-300', onlyFavorites);
       renderMovies();
+    }
+
+    // 統合絞り込みパネルの開閉・一括リセット・アクティブ条件チップ描画
+    function toggleUnifiedFilterPanel(forceOpen = null) {
+      const panel = document.getElementById('unified-filter-panel');
+      const btn = document.getElementById('filter-panel-toggle-btn');
+      const chevron = document.getElementById('filter-panel-chevron');
+      if (!panel) return;
+      const shouldOpen = forceOpen === null ? panel.classList.contains('hidden') : Boolean(forceOpen);
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      if (chevron) chevron.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function clearSingleFilter(key) {
+      if (key === 'method') return setMethodFilter('all');
+      if (key === 'rec') { if (onlyRecommended) toggleRecFilter(); return; }
+      if (key === 'fav') { if (onlyFavorites) toggleFavFilter(); return; }
+      const el = document.getElementById(`${key}-filter`);
+      if (el) {
+        el.value = 'all';
+        renderMovies();
+      }
+    }
+
+    function resetAllFilters() {
+      currentMethodFilter = 'all';
+      document.querySelectorAll('.method-filter-btn').forEach((btn) => {
+        btn.className = btn.dataset.methodFilter === 'all'
+          ? 'method-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-theater-card text-white transition-all'
+          : 'method-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all';
+      });
+      ['year', 'format', 'genre', 'brand', 'element', 'country'].forEach((k) => {
+        const el = document.getElementById(`${k}-filter`);
+        if (el) el.value = 'all';
+      });
+      if (onlyRecommended) toggleRecFilter();
+      if (onlyFavorites) toggleFavFilter();
+      renderMovies();
+    }
+
+    function updateActiveFiltersUI() {
+      const active = [];
+      if (currentMethodFilter !== 'all') active.push({ key: 'method', label: `方法: ${currentMethodFilter}` });
+      const selectDefs = [
+        { key: 'year', prefix: '製作年', suffix: '年' },
+        { key: 'format', prefix: 'フォーマット', suffix: '' },
+        { key: 'genre', prefix: 'ジャンル', suffix: '' },
+        { key: 'brand', prefix: 'ブランド', suffix: '' },
+        { key: 'element', prefix: '成分', suffix: '' },
+        { key: 'country', prefix: '製作国', suffix: '' }
+      ];
+      selectDefs.forEach(({ key, prefix, suffix }) => {
+        const val = document.getElementById(`${key}-filter`)?.value || 'all';
+        if (val !== 'all') active.push({ key, label: `${prefix}: ${val}${suffix}` });
+      });
+      if (onlyRecommended) active.push({ key: 'rec', label: 'おすすめのみ' });
+      if (onlyFavorites) active.push({ key: 'fav', label: 'お気に入りのみ' });
+
+      const badge = document.getElementById('active-filter-badge');
+      const chipsWrap = document.getElementById('active-filter-chips');
+      const clearBtn = document.getElementById('clear-all-filters-inline-btn');
+      const toggleBtn = document.getElementById('filter-panel-toggle-btn');
+
+      if (badge) {
+        badge.textContent = active.length;
+        badge.classList.toggle('hidden', active.length === 0);
+      }
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('border-theater-gold/60', active.length > 0);
+        toggleBtn.classList.toggle('text-theater-gold', active.length > 0);
+      }
+      if (clearBtn) clearBtn.classList.toggle('hidden', active.length === 0);
+      if (chipsWrap) {
+        chipsWrap.innerHTML = active.map((item) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-theater-gold/15 border border-theater-gold/30 text-[11px] font-medium text-theater-gold">
+            <span>${escapeHTML(item.label)}</span>
+            <button type="button" onclick="clearSingleFilter('${item.key}')" title="解除" class="hover:text-white leading-none ml-0.5">×</button>
+          </span>
+        `).join('');
+      }
     }
 
     function toggleSortOrder() {
       sortOrder = sortOrder === 'desc' ? 'asc' : 'desc';
       document.getElementById('sort-order-label').textContent = sortOrder === 'desc' ? '降順' : '昇順';
-      document.getElementById('sort-order-icon').style.transform = sortOrder === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)';
+      const icon = document.getElementById('sort-order-icon');
+      if (icon) icon.style.transform = sortOrder === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)';
       renderMovies();
     }
 
+    // 月曜始まりの週範囲を計算
     function getWeekRange(anchor) {
       const base = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
-      const diff = base.getDay() === 0 ? -6 : 1 - base.getDay();
-      const start = new Date(base); start.setDate(base.getDate() + diff);
-      const end = new Date(start); end.setDate(start.getDate() + 6);
+      const day = base.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const start = new Date(base);
+      start.setDate(base.getDate() + diffToMonday);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
       return { start, end };
     }
 
-    function matchesPeriodSpec(watchDate, mode, anchor, startCustom, endCustom) {
+    function matchesPeriodSpec(watchDate, mode, anchor, startDate, endDate) {
       if (mode === 'all') return true;
-      const ymd = normalizeDateOnly(watchDate);
-      if (!ymd) return false;
-      if (mode === 'year') return ymd.startsWith(`${anchor.getFullYear()}-`);
-      if (mode === 'month') return ymd.startsWith(`${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`);
+      const normalized = normalizeDateOnly(watchDate);
+      if (!normalized) return false;
+
+      if (mode === 'year') {
+        return normalized.startsWith(`${anchor.getFullYear()}-`);
+      }
+      if (mode === 'month') {
+        const prefix = `${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`;
+        return normalized.startsWith(prefix);
+      }
       if (mode === 'week') {
         const { start, end } = getWeekRange(anchor);
-        return ymd >= formatDateYMD(start) && ymd <= formatDateYMD(end);
+        const startStr = formatDateYMD(start);
+        const endStr = formatDateYMD(end);
+        return normalized >= startStr && normalized <= endStr;
       }
       if (mode === 'custom') {
-        if (startCustom && ymd < startCustom) return false;
-        if (endCustom && ymd > endCustom) return false;
+        if (startDate && normalized < startDate) return false;
+        if (endDate && normalized > endDate) return false;
+        return true;
       }
       return true;
     }
 
-    function setPeriodMode(mode) { periodMode = mode; updatePeriodUI(); renderMovies(); }
+    function setPeriodMode(mode) {
+      periodMode = mode;
+      updatePeriodUI();
+      renderMovies();
+    }
+
     function shiftPeriod(delta) {
       const d = new Date(periodAnchorDate);
       if (periodMode === 'year') d.setFullYear(d.getFullYear() + delta);
@@ -1491,14 +1738,22 @@
       updatePeriodUI();
       renderMovies();
     }
-    function resetCurrentPeriod() { periodAnchorDate = new Date(); updatePeriodUI(); renderMovies(); }
+
+    function resetCurrentPeriod() {
+      periodAnchorDate = new Date();
+      updatePeriodUI();
+      renderMovies();
+    }
+
     function updateCustomPeriod() {
       customStartDate = document.getElementById('period-start-date').value || '';
       customEndDate = document.getElementById('period-end-date').value || '';
       renderMovies();
     }
+
     function clearCustomPeriod() {
-      customStartDate = ''; customEndDate = '';
+      customStartDate = '';
+      customEndDate = '';
       document.getElementById('period-start-date').value = '';
       document.getElementById('period-end-date').value = '';
       renderMovies();
@@ -1510,16 +1765,18 @@
           ? 'period-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-theater-card text-theater-gold transition-all'
           : 'period-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-all';
       });
-      const navControl = document.getElementById('period-nav-control');
-      const customControl = document.getElementById('period-custom-control');
-      navControl.classList.toggle('hidden', periodMode === 'all' || periodMode === 'custom');
-      customControl.classList.toggle('hidden', periodMode !== 'custom');
+      const nav = document.getElementById('period-nav-control');
+      const custom = document.getElementById('period-custom-control');
       const label = document.getElementById('period-nav-label');
-      if (periodMode === 'year') label.textContent = `${periodAnchorDate.getFullYear()}年`;
-      else if (periodMode === 'month') label.textContent = `${periodAnchorDate.getFullYear()}年${periodAnchorDate.getMonth() + 1}月`;
-      else if (periodMode === 'week') {
-        const { start, end } = getWeekRange(periodAnchorDate);
-        label.textContent = `${start.getMonth() + 1}/${start.getDate()} 〜 ${end.getMonth() + 1}/${end.getDate()}`;
+      if (nav) nav.classList.toggle('hidden', periodMode === 'all' || periodMode === 'custom');
+      if (custom) custom.classList.toggle('hidden', periodMode !== 'custom');
+      if (label) {
+        if (periodMode === 'year') label.textContent = `${periodAnchorDate.getFullYear()}年`;
+        else if (periodMode === 'month') label.textContent = `${periodAnchorDate.getFullYear()}年${periodAnchorDate.getMonth() + 1}月`;
+        else if (periodMode === 'week') {
+          const { start, end } = getWeekRange(periodAnchorDate);
+          label.textContent = `${start.getFullYear()}/${start.getMonth() + 1}/${start.getDate()} 〜 ${end.getMonth() + 1}/${end.getDate()}`;
+        }
       }
     }
 
@@ -1650,14 +1907,6 @@
         const dateKeyA = getDateSortKey(a.watchDate);
         const dateKeyB = getDateSortKey(b.watchDate);
 
-        if (sortBy === 'year_rating') {
-          if (yearA === null && yearB !== null) return 1;
-          if (yearA !== null && yearB === null) return -1;
-          if (yearA !== yearB) return ((yearA || 0) - (yearB || 0)) * dir;
-          if (ratingA !== ratingB) return (ratingA - ratingB) * dir;
-          return ((dateKeyA || 0) - (dateKeyB || 0)) * dir;
-        }
-
         if (sortBy === 'rating') {
           if (ratingA !== ratingB) return (ratingA - ratingB) * dir;
           if (dateKeyA === null && dateKeyB !== null) return 1;
@@ -1683,6 +1932,7 @@
       });
 
       document.getElementById('filtered-count').textContent = filtered.length;
+      updateActiveFiltersUI();
       const grid = document.getElementById('movie-grid');
       const empty = document.getElementById('empty-state');
 
@@ -2053,49 +2303,442 @@
       });
     }
 
+    // Filmarks優先取得（公開CORSプロキシ経由で検索＆作品ページのJSON-LD/DOMを解析）
+    async function fetchTextWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) return '';
+        return await res.text();
+      } catch (_) {
+        return '';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchViaPublicCorsProxy(targetUrl, timeoutMs = 4500) {
+      const proxies = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+      ];
+      for (const buildUrl of proxies) {
+        const html = await fetchTextWithTimeout(buildUrl(targetUrl), timeoutMs);
+        if (html && html.length > 500 && !/Just a moment|cf-browser-verification/i.test(html)) {
+          return html;
+        }
+      }
+      return '';
+    }
+
+    async function fetchMovieFromFilmarks(title, category = 'movie') {
+      const pathType = category === 'drama' ? 'dramas' : category === 'anime' ? 'animes' : 'movies';
+      const searchUrl = `https://filmarks.com/search/${pathType}?q=${encodeURIComponent(title)}`;
+      const searchHtml = await fetchViaPublicCorsProxy(searchUrl, 4500);
+      if (!searchHtml) return null;
+
+      const doc = new DOMParser().parseFromString(searchHtml, 'text/html');
+      const linkRegex = new RegExp(`^\\/${pathType}\\/\\d+`);
+      const detailLink = Array.from(doc.querySelectorAll('a[href]'))
+        .map((a) => a.getAttribute('href') || '')
+        .find((href) => linkRegex.test(href));
+      if (!detailLink) return null;
+
+      const detailUrl = `https://filmarks.com${detailLink.split('?')[0]}`;
+      const detailHtml = await fetchViaPublicCorsProxy(detailUrl, 4500);
+      if (!detailHtml) return null;
+
+      return parseFilmarksDetailHTML(detailHtml);
+    }
+
+    function parseFilmarksDetailHTML(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const result = {
+        posterUrl: '', releaseYear: '', jpReleaseYear: '', runtime: '',
+        director: '', cast: '', distributor: '', studio: '', production: '',
+        synopsis: '', genres: [], countries: [], officialUrl: '', episodes: ''
+      };
+
+      // 1. JSON-LD (schema.org) から構造化情報を抽出
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach((scriptEl) => {
+        try {
+          const parsed = JSON.parse(scriptEl.textContent || '');
+          const items = Array.isArray(parsed) ? parsed : (parsed['@graph'] || [parsed]);
+          items.forEach((data) => {
+            if (!data || typeof data !== 'object') return;
+            const typeStr = Array.isArray(data['@type']) ? data['@type'].join(',') : String(data['@type'] || '');
+            if (!/Movie|TVSeries|CreativeWork/i.test(typeStr)) return;
+
+            if (!result.posterUrl && data.image) {
+              const img = Array.isArray(data.image) ? data.image[0] : (typeof data.image === 'object' ? data.image.url : data.image);
+              if (img && typeof img === 'string') result.posterUrl = img;
+            }
+            if (!result.jpReleaseYear && data.datePublished) {
+              const m = String(data.datePublished).match(/(19\d{2}|20\d{2})/);
+              if (m) result.jpReleaseYear = m[1];
+            }
+            if (!result.releaseYear && (data.dateCreated || data.datePublished)) {
+              const m = String(data.dateCreated || data.datePublished).match(/(19\d{2}|20\d{2})/);
+              if (m) result.releaseYear = m[1];
+            }
+            if (!result.runtime && data.duration) {
+              const isoMin = String(data.duration).match(/PT(?:(\d+)H)?(?:(\d+)M)?/i);
+              if (isoMin && (isoMin[1] || isoMin[2])) {
+                result.runtime = (parseInt(isoMin[1] || '0', 10) * 60) + parseInt(isoMin[2] || '0', 10);
+              } else {
+                const parsedRt = parseRuntimeMinutes(data.duration);
+                if (parsedRt) result.runtime = parsedRt;
+              }
+            }
+            if (!result.director && data.director) {
+              const dirs = (Array.isArray(data.director) ? data.director : [data.director])
+                .map((d) => (typeof d === 'object' ? d.name : d))
+                .filter(Boolean);
+              if (dirs.length) result.director = formatPersonList(dirs.join('||SEP||'), 3);
+            }
+            if (!result.cast && data.actor) {
+              const actors = (Array.isArray(data.actor) ? data.actor : [data.actor])
+                .map((a) => (typeof a === 'object' ? a.name : a))
+                .filter(Boolean);
+              if (actors.length) result.cast = formatPersonList(actors.join('||SEP||'), 6);
+            }
+            if (data.description) {
+              result.synopsis = pickBetterSynopsis(result.synopsis, String(data.description));
+            }
+            if (data.genre) {
+              const gs = (Array.isArray(data.genre) ? data.genre : [data.genre])
+                .map((g) => mapITunesGenreToJP(g) || String(g).trim())
+                .filter(Boolean);
+              result.genres = Array.from(new Set([...result.genres, ...gs]));
+            }
+            if (data.countryOfOrigin) {
+              const cs = (Array.isArray(data.countryOfOrigin) ? data.countryOfOrigin : [data.countryOfOrigin])
+                .map((c) => normalizeCountryName(typeof c === 'object' ? c.name : c))
+                .filter(Boolean);
+              result.countries = Array.from(new Set([...result.countries, ...cs]));
+            }
+          });
+        } catch (_) {}
+      });
+
+      // 2. OGP / メタタグ・ページ本文・あらすじ要素から補完（省略されていない全文を優先）
+      if (!result.posterUrl) {
+        const ogImg = doc.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+        if (ogImg && /^https?:\/\//i.test(ogImg)) result.posterUrl = ogImg;
+      }
+
+      const synopsisSelectors = [
+        '.p-content-detail__synopsis-desc',
+        '.p-content-detail__synopsis p',
+        '[class*="synopsis"] p',
+        '[class*="synopsis"]',
+        'meta[property="og:description"]',
+        'meta[name="description"]'
+      ];
+      synopsisSelectors.forEach((sel) => {
+        doc.querySelectorAll(sel).forEach((el) => {
+          const text = el.tagName === 'META'
+            ? (el.getAttribute('content') || '')
+            : (el.textContent || '');
+          if (text && text.trim().length >= 20) {
+            result.synopsis = pickBetterSynopsis(result.synopsis, text);
+          }
+        });
+      });
+
+      const bodyText = doc.body ? (doc.body.innerText || doc.body.textContent || '') : '';
+      if (bodyText) {
+        const fromText = parseFilmarksText(bodyText);
+        if (!result.releaseYear && fromText.releaseYear) result.releaseYear = fromText.releaseYear;
+        if (!result.jpReleaseYear && fromText.jpReleaseYear) result.jpReleaseYear = fromText.jpReleaseYear;
+        if (!result.runtime && fromText.runtime) result.runtime = fromText.runtime;
+        if (!result.director && fromText.director) result.director = fromText.director;
+        if (!result.cast && fromText.cast) result.cast = fromText.cast;
+        if (!result.distributor && fromText.distributor) result.distributor = fromText.distributor;
+        if (!result.studio && fromText.studio) result.studio = fromText.studio;
+        if (!result.production && fromText.production) result.production = fromText.production;
+        if (fromText.synopsis) result.synopsis = pickBetterSynopsis(result.synopsis, fromText.synopsis);
+        if (!result.countries.length && fromText.countries.length) result.countries = fromText.countries;
+        if (!result.genres.length && fromText.genres.length) result.genres = fromText.genres;
+      }
+
+      const hasData = Boolean(
+        result.posterUrl || result.releaseYear || result.jpReleaseYear ||
+        result.runtime || result.director || result.cast || result.synopsis
+      );
+      return hasData ? result : null;
+    }
+
+    // ==========================================
+    // あらすじ整形ヘルパー（途中カット防止・全文優先）
+    // ==========================================
+    function cleanSynopsisText(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/(?:続きを読む|もっと見る|あらすじを閉じる|全文を見る)\s*$/g, '')
+        .trim();
+    }
+
+    function isTruncatedSynopsis(text) {
+      const s = cleanSynopsisText(text);
+      if (!s) return true;
+      return /(?:\.\.\.|…|・・・|続きを読む|もっと見る)\s*$/.test(s);
+    }
+
+    function pickBetterSynopsis(current, candidate) {
+      const cur = cleanSynopsisText(current);
+      const cand = cleanSynopsisText(candidate);
+      if (!cand) return cur;
+      if (!cur) return cand;
+
+      const curTrunc = isTruncatedSynopsis(cur);
+      const candTrunc = isTruncatedSynopsis(cand);
+      if (curTrunc && !candTrunc) return cand;
+      if (!curTrunc && candTrunc) return cur;
+      return cand.length > cur.length ? cand : cur;
+    }
+
+    function trimAtSentenceBoundary(text, maxLen = 2500) {
+      const cleaned = cleanSynopsisText(text);
+      if (cleaned.length <= maxLen) return cleaned;
+      const slice = cleaned.slice(0, maxLen);
+      const lastBreak = Math.max(
+        slice.lastIndexOf('。'),
+        slice.lastIndexOf('！'),
+        slice.lastIndexOf('？'),
+        slice.lastIndexOf('\n')
+      );
+      if (lastBreak >= Math.floor(maxLen * 0.5)) {
+        return slice.slice(0, lastBreak + 1).trim();
+      }
+      return slice.trim();
+    }
+
+    // ==========================================
+    // Filmarks 貼り付け自動解析パネル
+    // ==========================================
+    function toggleFilmarksPastePanel(forceOpen = null) {
+      const panel = document.getElementById('filmarks-paste-panel');
+      if (!panel) return;
+      const shouldOpen = forceOpen === null ? panel.classList.contains('hidden') : Boolean(forceOpen);
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        const ta = document.getElementById('filmarks-paste-textarea');
+        if (ta) setTimeout(() => ta.focus(), 50);
+      }
+    }
+
+    function parseFilmarksText(rawText) {
+      const text = String(rawText || '').replace(/\r\n/g, '\n');
+      const res = {
+        releaseYear: '', jpReleaseYear: '', runtime: '',
+        director: '', cast: '', distributor: '', studio: '', production: '',
+        synopsis: '', countries: [], genres: []
+      };
+      if (!text.trim()) return res;
+
+      // 上映日・公開日
+      const jpMatch = text.match(/(?:上映日|日本公開日|公開日|放送開始日)\s*[:：]?\s*(19\d{2}|20\d{2})年/);
+      if (jpMatch) res.jpReleaseYear = jpMatch[1];
+
+      // 製作年
+      const prodYearMatch = text.match(/(?:製作年|制作年)\s*[:：]?\s*(19\d{2}|20\d{2})/) ||
+        text.match(/(19\d{2}|20\d{2})年製作/);
+      if (prodYearMatch) res.releaseYear = prodYearMatch[1];
+      if (!res.releaseYear && res.jpReleaseYear) res.releaseYear = res.jpReleaseYear;
+      if (!res.jpReleaseYear && res.releaseYear) res.jpReleaseYear = res.releaseYear;
+
+      // 上映時間
+      const rtMatch = text.match(/(?:上映時間|時間)\s*[:：]?\s*(\d{1,3})\s*分/) ||
+        text.match(/／\s*(\d{1,3})\s*分/) ||
+        text.match(/(\d+\s*時間\s*\d*\s*分?)/);
+      if (rtMatch) res.runtime = parseRuntimeMinutes(rtMatch[1]);
+
+      // 製作国
+      const countryMatch = text.match(/(?:製作国|制作国|製作国・地域)\s*[:：]?\s*([^\n／|]+)/);
+      if (countryMatch) {
+        res.countries = Array.from(new Set(
+          countryMatch[1].split(/[,、・\/]/).map(normalizeCountryName).filter(Boolean)
+        ));
+      }
+
+      // 配給・制作・製作会社
+      const distMatch = text.match(/(?:配給|日本配給)\s*[:：]?\s*([^\n]+)/);
+      if (distMatch) res.distributor = formatCompanyList(distMatch[1], 4);
+      const studioMatch = text.match(/(?:制作プロダクション|アニメーション制作|制作会社)\s*[:：]?\s*([^\n]+)/);
+      if (studioMatch) res.studio = formatCompanyList(studioMatch[1], 4);
+      const prodMatch = text.match(/(?:製作幹事|製作会社|製作)\s*[:：]\s*([^\n]+)/);
+      if (prodMatch) res.production = formatCompanyList(prodMatch[1], 4);
+
+      // 監督
+      const dirMatch = text.match(/(?:^|\n)監督\s*[:：]?\s*\n?([^\n]+)/);
+      if (dirMatch) res.director = formatPersonList(dirMatch[1], 3);
+
+      // 出演者・キャスト
+      const castBlock = text.match(/(?:^|\n)(?:出演者|キャスト|主な出演者)\s*[:：]?\s*\n([\s\S]*?)(?:\n(?:監督|脚本|原作|製作|制作|配給|ジャンル|あらすじ|予告編|レビュー|感想|関連|$))/);
+      if (castBlock && castBlock[1]) {
+        const names = castBlock[1]
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l && !/^(?:もっと見る|すべて見る|\d+件|役)$/.test(l) && !/役$/.test(l));
+        if (names.length) res.cast = formatPersonList(names.slice(0, 8).join('||SEP||'), 6);
+      } else {
+        const castLine = text.match(/(?:^|\n)(?:出演者|出演|キャスト)\s*[:：]\s*([^\n]+)/);
+        if (castLine) res.cast = formatPersonList(castLine[1], 6);
+      }
+
+      // ジャンル
+      const genreMatch = text.match(/(?:^|\n)ジャンル\s*[:：]?\s*([^\n]+)/);
+      if (genreMatch) {
+        res.genres = Array.from(new Set(
+          genreMatch[1].split(/[,、\/・\s]+/).map((g) => mapITunesGenreToJP(g) || g.trim()).filter((g) => g.length >= 2)
+        )).slice(0, 5);
+      }
+
+      // あらすじ（見出しから次のセクションまで全文を取得）
+      const synMatch = text.match(/(?:^|\n)(?:あらすじ|ストーリー)\s*[:：]?\s*\n+([\s\S]*?)(?:\n+(?:監督|脚本|原作|出演者|キャスト|予告編|作品情報|上映スケジュール|レビュー|感想|スコア|クリップ|関連作品|動画配信)|$)/);
+      if (synMatch && synMatch[1]) {
+        res.synopsis = cleanSynopsisText(synMatch[1]);
+      }
+
+      return res;
+    }
+
+    function applyFilmarksPastedText() {
+      const ta = document.getElementById('filmarks-paste-textarea');
+      const raw = (ta?.value || '').trim();
+      if (!raw) {
+        showToast('Filmarksのテキストを貼り付けてください', true);
+        return;
+      }
+
+      const parsed = parseFilmarksText(raw);
+      let applied = 0;
+
+      if (parsed.releaseYear) { document.getElementById('input-release-year').value = parsed.releaseYear; applied++; }
+      if (parsed.jpReleaseYear) { document.getElementById('input-jp-release-year').value = parsed.jpReleaseYear; applied++; }
+      if (parsed.runtime) { document.getElementById('input-runtime').value = parsed.runtime; applied++; }
+      if (parsed.director) { document.getElementById('input-director').value = parsed.director; applied++; }
+      if (parsed.cast) { document.getElementById('input-cast').value = parsed.cast; applied++; }
+      if (parsed.distributor) { document.getElementById('input-distributor').value = parsed.distributor; applied++; }
+      if (parsed.studio) { document.getElementById('input-studio').value = parsed.studio; applied++; }
+      if (parsed.production) { document.getElementById('input-production').value = parsed.production; applied++; }
+      if (parsed.synopsis) { document.getElementById('input-synopsis').value = parsed.synopsis; applied++; }
+      if (parsed.countries.length) {
+        parsed.countries.forEach((c) => {
+          if (!allCountries.includes(c)) allCountries.push(c);
+          if (!formSelectedCountries.includes(c)) formSelectedCountries.push(c);
+        });
+        applied++;
+      }
+      if (parsed.genres.length) {
+        parsed.genres.forEach((g) => {
+          if (!allGenres.includes(g)) allGenres.push(g);
+          if (!formSelectedGenres.includes(g)) formSelectedGenres.push(g);
+        });
+        applied++;
+      }
+
+      refreshAllTagSelectors();
+      if (applied > 0) {
+        toggleFilmarksPastePanel(false);
+        setAutoFetchStatus(`Filmarksテキストから ${applied} 項目を反映しました。`, 'success');
+        showToast(`Filmarksから ${applied} 項目を取り込みました`);
+      } else {
+        showToast('解析できる項目が見つかりませんでした。作品情報やあらすじを含めて貼り付けてください', true);
+      }
+    }
+
+    // 複数ソース統合検索（Filmarks最優先 → TMDB → iTunes → Wikipedia）
     async function fetchCombinedMovieMetadata(title, category = 'movie') {
       const res = {
         posterUrl: '', releaseYear: '', jpReleaseYear: '', runtime: '',
         director: '', cast: '', distributor: '', studio: '', production: '',
-        synopsis: '', genres: [], countries: [], officialUrl: '', episodes: '', sources: []
+        synopsis: '', genres: [], countries: [], officialUrl: '', episodes: '',
+        sources: [], filmarksBlocked: false
       };
+
       const tmdbKey = (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim();
-      if (tmdbKey) {
-        try {
-          const tmdb = await fetchMovieFromTMDB(title, tmdbKey, category);
-          if (tmdb) {
-            Object.assign(res, tmdb);
-            res.sources.push('TMDB');
-          }
-        } catch (_) {}
-      }
-      const [itunesJP, wiki] = await Promise.all([
+      const [filmarks, tmdb, itunesJP, wiki] = await Promise.all([
+        fetchMovieFromFilmarks(title, category).catch(() => null),
+        tmdbKey ? fetchMovieFromTMDB(title, tmdbKey, category).catch(() => null) : Promise.resolve(null),
         fetchMovieFromITunesJSONP(title, 'jp', category).catch(() => null),
         fetchMovieFromWikipediaJP(title, category).catch(() => null)
       ]);
+
+      // 1. Filmarksを最優先で反映
+      if (filmarks) {
+        if (filmarks.posterUrl) res.posterUrl = filmarks.posterUrl;
+        if (filmarks.releaseYear) res.releaseYear = filmarks.releaseYear;
+        if (filmarks.jpReleaseYear) res.jpReleaseYear = filmarks.jpReleaseYear;
+        if (filmarks.runtime) res.runtime = filmarks.runtime;
+        if (filmarks.director) res.director = filmarks.director;
+        if (filmarks.cast) res.cast = filmarks.cast;
+        if (filmarks.distributor) res.distributor = filmarks.distributor;
+        if (filmarks.studio) res.studio = filmarks.studio;
+        if (filmarks.production) res.production = filmarks.production;
+        if (filmarks.synopsis) res.synopsis = filmarks.synopsis;
+        if (filmarks.genres?.length) res.genres = [...filmarks.genres];
+        if (filmarks.countries?.length) res.countries = [...filmarks.countries];
+        if (filmarks.officialUrl) res.officialUrl = filmarks.officialUrl;
+        if (filmarks.episodes) res.episodes = filmarks.episodes;
+        res.sources.push('Filmarks');
+      } else {
+        res.filmarksBlocked = true;
+      }
+
+      // 2. 不足項目をTMDBで補完（あらすじが途切れている場合も完全版で補完）
+      if (tmdb) {
+        if (!res.posterUrl && tmdb.posterUrl) res.posterUrl = tmdb.posterUrl;
+        if (!res.releaseYear && tmdb.releaseYear) res.releaseYear = tmdb.releaseYear;
+        if (!res.jpReleaseYear && tmdb.jpReleaseYear) res.jpReleaseYear = tmdb.jpReleaseYear;
+        if (!res.runtime && tmdb.runtime) res.runtime = tmdb.runtime;
+        if (!res.director && tmdb.director) res.director = tmdb.director;
+        if (!res.cast && tmdb.cast) res.cast = tmdb.cast;
+        if (!res.production && tmdb.production) res.production = tmdb.production;
+        if (!res.studio && tmdb.studio) res.studio = tmdb.studio;
+        if (!res.synopsis || isTruncatedSynopsis(res.synopsis)) {
+          res.synopsis = pickBetterSynopsis(res.synopsis, tmdb.synopsis);
+        }
+        if (!res.genres.length && tmdb.genres?.length) res.genres = [...tmdb.genres];
+        if (!res.countries.length && tmdb.countries?.length) res.countries = [...tmdb.countries];
+        if (!res.officialUrl && tmdb.officialUrl) res.officialUrl = tmdb.officialUrl;
+        if (!res.episodes && tmdb.episodes) res.episodes = tmdb.episodes;
+        res.sources.push('TMDB');
+      }
+
+      // 3. 不足項目をiTunesで補完
       if (itunesJP) {
         if (!res.posterUrl && itunesJP.posterUrl) res.posterUrl = itunesJP.posterUrl;
         if (!res.releaseYear && itunesJP.releaseYear) res.releaseYear = itunesJP.releaseYear;
         if (!res.jpReleaseYear && itunesJP.releaseYear) res.jpReleaseYear = itunesJP.releaseYear;
         if (!res.runtime && itunesJP.runtime) res.runtime = itunesJP.runtime;
         if (!res.director && itunesJP.director) res.director = itunesJP.director;
-        if (!res.synopsis && itunesJP.synopsis) res.synopsis = itunesJP.synopsis;
+        if (!res.synopsis || isTruncatedSynopsis(res.synopsis)) {
+          res.synopsis = pickBetterSynopsis(res.synopsis, itunesJP.synopsis);
+        }
         if (!res.genres.length && itunesJP.genreJP) res.genres.push(itunesJP.genreJP);
         res.sources.push('iTunes');
       }
+
+      // 4. 不足項目をWikipediaで補完（Filmarks未取得時の日本語表記も補完）
       if (wiki) {
         if (!res.posterUrl && wiki.posterUrl) res.posterUrl = wiki.posterUrl;
         if (!res.releaseYear && wiki.releaseYear) res.releaseYear = wiki.releaseYear;
         if (!res.jpReleaseYear && wiki.jpReleaseYear) res.jpReleaseYear = wiki.jpReleaseYear;
         if (!res.runtime && wiki.runtime) res.runtime = wiki.runtime;
-        // 日本語表記（カタカナ中黒）の監督・俳優はWikipediaを優先して補完
         if (wiki.director && (!res.director || /^[A-Za-z\s,.-]+$/.test(res.director))) res.director = wiki.director;
         if (wiki.cast && (!res.cast || /^[A-Za-z\s,.-]+$/.test(res.cast))) res.cast = wiki.cast;
-        // 日本配給・邦画制作プロ・製作幹事はWikipediaの日本語情報が最も詳しいので優先反映
-        if (wiki.distributor) res.distributor = wiki.distributor;
-        if (wiki.studio) res.studio = wiki.studio;
-        if (wiki.production) res.production = wiki.production;
-        if (wiki.synopsis && (!res.synopsis || wiki.synopsis.length > res.synopsis.length)) res.synopsis = wiki.synopsis;
+        if (!res.distributor && wiki.distributor) res.distributor = wiki.distributor;
+        if (!res.studio && wiki.studio) res.studio = wiki.studio;
+        if (!res.production && wiki.production) res.production = wiki.production;
+        if (!res.synopsis || isTruncatedSynopsis(res.synopsis)) {
+          res.synopsis = pickBetterSynopsis(res.synopsis, wiki.synopsis);
+        }
         if (!res.countries.length && wiki.countries?.length) res.countries = wiki.countries;
         if (!res.officialUrl && wiki.officialUrl) res.officialUrl = wiki.officialUrl;
         if (!res.episodes && wiki.episodes) res.episodes = wiki.episodes;
@@ -2213,10 +2856,12 @@
       }
 
       const officialMatch = wikitext.match(/\|\s*(?:公式サイト|公式ウェブサイト|website|url)\s*=\s*(https?:\/\/[^\s|\]\}]+)/i);
-      const sectionMatch = extract.match(/==\s*(?:あらすじ|ストーリー|概要)\s*==\s*\n+([\s\S]*?)(?:\n==|$)/);
-      const synopsis = sectionMatch && sectionMatch[1]
-        ? sectionMatch[1].replace(/\n+/g, ' ').trim().slice(0, 300)
-        : extract.slice(0, 260);
+      const sectionMatch = extract.match(/(?:^|\n)==\s*(?:あらすじ|ストーリー|物語|プロット|概要)\s*==\s*\n+([\s\S]*?)(?:\n==[^=]|$)/);
+      const introSection = extract.split(/\n==\s*/)[0] || extract;
+      const rawSynopsis = (sectionMatch && sectionMatch[1] && sectionMatch[1].trim().length >= 20)
+        ? sectionMatch[1]
+        : introSection;
+      const synopsis = trimAtSentenceBoundary(rawSynopsis, 2500);
 
       const episodesRaw = extractRawInfoboxField(wikitext, ['話数', '放送回数']).replace(/\|\|SEP\|\|/g, ' ').trim();
 
@@ -2274,7 +2919,14 @@
         }
         refreshAllTagSelectors();
         updateOfficialSiteButton(info.officialUrl);
-        setAutoFetchStatus(info.sources.length ? `取得完了（${info.sources.join('/')}）` : '見つかりませんでした', info.sources.length ? 'success' : 'warn');
+        if (info.sources.length) {
+          const note = info.filmarksBlocked
+            ? ' ※Filmarksはサイト側の制限により自動取得できなかったため他ソースで補完しました（「Filmarksから貼り付け入力」も利用できます）'
+            : '';
+          setAutoFetchStatus(`取得完了（優先順出典: ${info.sources.join(' → ')}）${note}`, info.filmarksBlocked ? 'info' : 'success');
+        } else {
+          setAutoFetchStatus('見つかりませんでした。「Filmarksで検索」からコピーして「Filmarksから貼り付け入力」もお試しください。', 'warn');
+        }
       } finally {
         btn.disabled = false;
         txt.textContent = '情報を自動検索';
@@ -2282,54 +2934,63 @@
     }
 
     function setFormCategory(cat) {
-      const norm = normalizeCategory(cat);
-      document.getElementById('input-category').value = norm;
+      const normalized = normalizeCategory(cat);
+      const catInput = document.getElementById('input-category');
+      if (catInput) catInput.value = normalized;
       document.querySelectorAll('.form-cat-btn').forEach((btn) => {
-        btn.className = btn.dataset.formCat === norm
-          ? 'form-cat-btn py-2 px-3 rounded-xl border border-theater-gold bg-theater-gold/15 text-theater-gold text-xs font-bold'
-          : 'form-cat-btn py-2 px-3 rounded-xl border border-theater-border bg-theater-bg text-slate-400 text-xs font-bold';
+        if (btn.dataset.formCat === normalized) {
+          btn.className = 'form-cat-btn py-2 px-3 rounded-xl border border-theater-gold bg-theater-gold/15 text-theater-gold text-xs font-bold transition-all';
+        } else {
+          btn.className = 'form-cat-btn py-2 px-3 rounded-xl border border-theater-border bg-theater-bg text-slate-400 hover:text-slate-200 text-xs font-bold transition-all';
+        }
       });
-      document.getElementById('series-fields-wrap').classList.toggle('hidden', norm === 'movie');
+      const seriesWrap = document.getElementById('series-fields-wrap');
+      if (seriesWrap) {
+        seriesWrap.classList.toggle('hidden', normalized === 'movie');
+      }
     }
 
-    function openFormModal(editId = null) {
+    function openFormModal(editId = null, duplicateSource = null) {
       document.getElementById('movie-form').reset();
       setAutoFetchStatus('');
       updateOfficialSiteButton('');
-      if (editId) {
-        const m = movies.find((item) => item.id === editId);
-        if (!m) return;
-        document.getElementById('form-modal-title').textContent = '鑑賞記録を編集';
-        document.getElementById('input-id').value = m.id;
-        setFormCategory(m.category || 'movie');
-        document.getElementById('input-season').value = m.season || '';
-        document.getElementById('input-episodes').value = m.episodes || '';
-        document.getElementById('input-watch-status').value = m.watchStatus || '視聴完了';
-        document.getElementById('input-title').value = m.title || '';
-        document.getElementById('input-poster-url').value = m.posterUrl || '';
-        updatePosterPreview(m.posterUrl || '');
-        document.getElementById('input-release-year').value = m.releaseYear || '';
-        document.getElementById('input-jp-release-year').value = m.jpReleaseYear || '';
-        document.getElementById('input-runtime').value = parseRuntimeMinutes(m.runtime) || '';
-        document.getElementById('input-director').value = m.director || '';
-        document.getElementById('input-cast').value = m.cast || '';
-        document.getElementById('input-distributor').value = m.distributor || '';
-        document.getElementById('input-studio').value = m.studio || '';
-        document.getElementById('input-production').value = m.production || '';
-        document.getElementById('input-synopsis').value = m.synopsis || '';
-        syncRating(m.rating ?? 4.0);
-        document.getElementById('input-date').value = normalizeDateOnly(m.watchDate) || formatDateYMD(new Date());
-        document.getElementById('input-method').value = m.watchMethod || '映画館';
-        document.getElementById('input-location').value = m.location || '';
-        document.getElementById('input-recommended').checked = Boolean(m.isRecommended);
-        document.getElementById('input-favorite').checked = Boolean(m.isFavorite);
-        document.getElementById('input-notes').value = m.notes || '';
-        document.getElementById('input-soundtrack').value = m.soundtrack || '';
-        formSelectedFormats = m.formats?.length ? [...m.formats] : ['通常'];
-        formSelectedGenres = [...(m.genres || [])];
-        formSelectedBrands = [...(m.brands || [])];
-        formSelectedElements = [...(m.elements || [])];
-        formSelectedCountries = [...(m.countries || [])];
+      toggleFilmarksPastePanel(false);
+      const source = editId ? movies.find((item) => item.id === editId) : duplicateSource;
+      if (source) {
+        const isDuplicate = !editId && Boolean(duplicateSource);
+        document.getElementById('form-modal-title').textContent = isDuplicate ? '鑑賞記録を複製して追加' : '鑑賞記録を編集';
+        document.getElementById('input-id').value = isDuplicate ? '' : source.id;
+        setFormCategory(source.category || 'movie');
+        document.getElementById('input-season').value = source.season || '';
+        document.getElementById('input-episodes').value = source.episodes || '';
+        document.getElementById('input-watch-status').value = source.watchStatus || '視聴完了';
+        document.getElementById('input-title').value = source.title || '';
+        document.getElementById('input-poster-url').value = source.posterUrl || '';
+        updatePosterPreview(source.posterUrl || '');
+        document.getElementById('input-release-year').value = source.releaseYear || '';
+        document.getElementById('input-jp-release-year').value = source.jpReleaseYear || '';
+        document.getElementById('input-runtime').value = parseRuntimeMinutes(source.runtime) || '';
+        document.getElementById('input-director').value = source.director || '';
+        document.getElementById('input-cast').value = source.cast || '';
+        document.getElementById('input-distributor').value = source.distributor || '';
+        document.getElementById('input-studio').value = source.studio || '';
+        document.getElementById('input-production').value = source.production || '';
+        document.getElementById('input-synopsis').value = source.synopsis || '';
+        syncRating(source.rating ?? 4.0);
+        document.getElementById('input-date').value = isDuplicate
+          ? formatDateYMD(new Date())
+          : (normalizeDateOnly(source.watchDate) || formatDateYMD(new Date()));
+        document.getElementById('input-method').value = source.watchMethod || '映画館';
+        document.getElementById('input-location').value = source.location || '';
+        document.getElementById('input-recommended').checked = Boolean(source.isRecommended);
+        document.getElementById('input-favorite').checked = Boolean(source.isFavorite);
+        document.getElementById('input-notes').value = source.notes || '';
+        document.getElementById('input-soundtrack').value = source.soundtrack || '';
+        formSelectedFormats = source.formats?.length ? [...source.formats] : ['通常'];
+        formSelectedGenres = [...(source.genres || [])];
+        formSelectedBrands = [...(source.brands || [])];
+        formSelectedElements = [...(source.elements || [])];
+        formSelectedCountries = [...(source.countries || [])];
       } else {
         document.getElementById('form-modal-title').textContent = '鑑賞記録を追加';
         document.getElementById('input-id').value = '';
@@ -2347,6 +3008,14 @@
       buildFormatSelector();
       refreshAllTagSelectors();
       document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function duplicateMovieRecord(id) {
+      const target = movies.find((x) => x.id === id);
+      if (!target) return;
+      closeDetailModal();
+      openFormModal(null, target);
+      showToast('記録を複製しました。内容を確認・編集して保存してください');
     }
 
     function closeFormModal() { document.getElementById('form-modal').classList.add('hidden'); }
@@ -2502,6 +3171,7 @@
       const stW = document.getElementById('detail-soundtrack-wrap');
       if (m.soundtrack) { document.getElementById('detail-soundtrack').textContent = m.soundtrack; stW.classList.remove('hidden'); } else stW.classList.add('hidden');
       document.getElementById('detail-edit-btn').onclick = () => { closeDetailModal(); openFormModal(m.id); };
+      document.getElementById('detail-duplicate-btn').onclick = () => duplicateMovieRecord(m.id);
       document.getElementById('detail-delete-btn').onclick = () => openDeleteModal(m.id);
       document.getElementById('detail-modal').classList.remove('hidden');
     }
