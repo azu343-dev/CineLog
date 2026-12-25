@@ -1001,6 +1001,116 @@
             </button>
           </div>
         </div>
+
+        <!-- 危険な操作：全データ一括削除 -->
+        <div class="pt-4 border-t border-rose-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-rose-400">すべてのデータを一括削除</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">登録されているすべての鑑賞記録を削除します。実行前に上の「JSON保存」でバックアップを取ることをおすすめします。</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 shrink-0">
+              現在: <strong id="migration-total-count">0</strong> 件
+            </span>
+          </div>
+          <button type="button" onclick="openDeleteAllModal()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/40 text-xs font-bold text-rose-300 hover:text-rose-200 transition-colors">
+            すべてのデータを一括削除する...
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全データ一括削除・2段階確認モーダル -->
+  <div id="delete-all-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="bg-theater-surface border border-rose-500/50 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
+      <!-- ヘッダー -->
+      <div class="px-5 py-4 border-b border-rose-500/30 bg-rose-500/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-xs font-bold shrink-0">!</span>
+          <div>
+            <h3 id="delete-all-title" class="text-sm font-bold text-rose-300">全データ一括削除（確認 1 / 2）</h3>
+            <p class="text-[11px] text-rose-200/70">この操作は元に戻せません</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteAllModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-theater-card">✕</button>
+      </div>
+
+      <!-- ステップ1：対象件数の確認・バックアップ案内・同意チェック -->
+      <div id="delete-all-step1" class="p-5 space-y-4">
+        <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5 space-y-2">
+          <p class="text-xs text-slate-300">削除される鑑賞記録の件数:</p>
+          <p class="text-xl font-bold text-white">
+            合計 <span id="delete-all-total-num" class="text-rose-400">0</span> 件
+          </p>
+          <p id="delete-all-breakdown" class="text-[11px] text-slate-400"></p>
+        </div>
+
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+          <p class="text-[11px] text-amber-200 leading-relaxed">削除前にバックアップを残すことができます。</p>
+          <button type="button" onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-200 shrink-0 transition-colors">
+            JSON保存
+          </button>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-theater-bg border border-theater-border cursor-pointer">
+          <input type="checkbox" id="delete-all-reset-tags-check" class="mt-0.5 w-4 h-4 accent-rose-500 rounded shrink-0" />
+          <span class="text-xs text-slate-300 leading-relaxed">
+            手動で追加・編集したタグ候補（ジャンル・ブランド・成分・製作国）も初期状態に戻す
+          </span>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/5 border border-rose-500/30 cursor-pointer">
+          <input type="checkbox" id="delete-all-ack-check" onchange="updateDeleteAllStep1Button()" class="mt-0.5 w-4 h-4 accent-rose-500 rounded shrink-0" />
+          <span class="text-xs font-semibold text-rose-200 leading-relaxed">
+            すべての鑑賞記録が完全に削除され、元に戻せないことを理解しました
+          </span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-theater-border">
+          <button type="button" onclick="closeDeleteAllModal()" class="px-4 py-2 rounded-xl bg-theater-card hover:bg-slate-800 text-xs font-medium text-slate-300">
+            キャンセル
+          </button>
+          <button type="button" id="delete-all-next-btn" onclick="goToDeleteAllStep2()" disabled class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white transition-colors">
+            最終確認へ進む
+          </button>
+        </div>
+      </div>
+
+      <!-- ステップ2：キーワード入力による最終確認 -->
+      <div id="delete-all-step2" class="hidden p-5 space-y-4">
+        <div class="bg-rose-500/10 border border-rose-500/40 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold text-rose-300">本当にすべてのデータを削除しますか？</p>
+          <p id="delete-all-final-summary" class="text-[11px] text-rose-100/90 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="delete-all-keyword-input" class="block text-xs text-slate-300">
+            実行するには下の欄に <strong class="text-rose-400 font-mono select-all">削除</strong> と入力してください
+          </label>
+          <input
+            type="text"
+            id="delete-all-keyword-input"
+            autocomplete="off"
+            placeholder="「削除」と入力"
+            oninput="validateDeleteAllKeyword()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-theater-bg border border-rose-500/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-theater-border">
+          <button type="button" onclick="backToDeleteAllStep1()" class="px-3.5 py-2 rounded-xl bg-theater-card hover:bg-slate-800 text-xs font-medium text-slate-300">
+            戻る
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeDeleteAllModal()" class="px-3.5 py-2 rounded-xl bg-theater-card hover:bg-slate-800 text-xs font-medium text-slate-300">
+              キャンセル
+            </button>
+            <button type="button" id="delete-all-execute-btn" onclick="executeDeleteAllData()" disabled class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold text-white shadow-lg shadow-rose-900/40 transition-colors">
+              完全に削除する
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1400,7 +1510,7 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          closeDeleteModal(); closeFormModal(); closeDetailModal(); closeMigrationModal(); closeSettingsModal();
+          closeDeleteModal(); closeDeleteAllModal(); closeFormModal(); closeDetailModal(); closeMigrationModal(); closeSettingsModal();
         }
       });
     }
@@ -3190,10 +3300,111 @@
     }
     function closeDeleteModal() { document.getElementById('delete-modal').classList.add('hidden'); pendingDeleteId = null; }
 
+    // ==========================================
+    // 全データ一括削除（2段階確認モーダル）
+    // ==========================================
+    function openDeleteAllModal() {
+      const movieCount = movies.filter((m) => normalizeCategory(m.category) === 'movie').length;
+      const dramaCount = movies.filter((m) => normalizeCategory(m.category) === 'drama').length;
+      const animeCount = movies.filter((m) => normalizeCategory(m.category) === 'anime').length;
+
+      document.getElementById('delete-all-total-num').textContent = movies.length;
+      document.getElementById('delete-all-breakdown').textContent =
+        `内訳：映画 ${movieCount} 件 / ドラマ ${dramaCount} 件 / アニメ ${animeCount} 件`;
+
+      // 入力・チェック状態を毎回リセット
+      document.getElementById('delete-all-reset-tags-check').checked = false;
+      document.getElementById('delete-all-ack-check').checked = false;
+      document.getElementById('delete-all-next-btn').disabled = true;
+      document.getElementById('delete-all-keyword-input').value = '';
+      document.getElementById('delete-all-execute-btn').disabled = true;
+
+      document.getElementById('delete-all-title').textContent = '全データ一括削除（確認 1 / 2）';
+      document.getElementById('delete-all-step1').classList.remove('hidden');
+      document.getElementById('delete-all-step2').classList.add('hidden');
+      document.getElementById('delete-all-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteAllModal() {
+      const modal = document.getElementById('delete-all-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function updateDeleteAllStep1Button() {
+      const ack = document.getElementById('delete-all-ack-check').checked;
+      document.getElementById('delete-all-next-btn').disabled = !ack;
+    }
+
+    function goToDeleteAllStep2() {
+      if (!document.getElementById('delete-all-ack-check').checked) return;
+      const resetTags = document.getElementById('delete-all-reset-tags-check').checked;
+      const tagNote = resetTags ? 'カスタムタグ候補も初期状態に戻します。' : 'カスタムタグ候補はそのまま保持します。';
+
+      document.getElementById('delete-all-title').textContent = '全データ一括削除（最終確認 2 / 2）';
+      document.getElementById('delete-all-final-summary').textContent =
+        `全 ${movies.length} 件の鑑賞記録を完全に削除します。${tagNote}`;
+      document.getElementById('delete-all-keyword-input').value = '';
+      document.getElementById('delete-all-execute-btn').disabled = true;
+
+      document.getElementById('delete-all-step1').classList.add('hidden');
+      document.getElementById('delete-all-step2').classList.remove('hidden');
+      setTimeout(() => document.getElementById('delete-all-keyword-input')?.focus(), 50);
+    }
+
+    function backToDeleteAllStep1() {
+      document.getElementById('delete-all-title').textContent = '全データ一括削除（確認 1 / 2）';
+      document.getElementById('delete-all-step2').classList.add('hidden');
+      document.getElementById('delete-all-step1').classList.remove('hidden');
+    }
+
+    function validateDeleteAllKeyword() {
+      const val = (document.getElementById('delete-all-keyword-input')?.value || '').trim();
+      const matched = val === '削除' || val.toUpperCase() === 'DELETE';
+      document.getElementById('delete-all-execute-btn').disabled = !matched;
+    }
+
+    function executeDeleteAllData() {
+      const val = (document.getElementById('delete-all-keyword-input')?.value || '').trim();
+      if (val !== '削除' && val.toUpperCase() !== 'DELETE') return;
+
+      const deletedCount = movies.length;
+      const resetTags = document.getElementById('delete-all-reset-tags-check').checked;
+
+      // 一括補完が動いていた場合は停止
+      bulkFetchAbortRequested = true;
+
+      // 全鑑賞データを削除
+      movies = [];
+
+      // 任意オプション：タグ候補も初期状態へ戻す
+      if (resetTags) {
+        allGenres = [...DEFAULT_GENRES];
+        allBrands = [...DEFAULT_BRANDS];
+        allElements = [...DEFAULT_ELEMENTS];
+        allCountries = [...DEFAULT_COUNTRIES];
+      }
+
+      saveToStorage();
+      resetAllFilters();
+      refreshAllTagSelectors();
+      renderAll();
+      updateMissingPosterCount();
+
+      closeDeleteAllModal();
+      closeMigrationModal();
+      showToast(
+        resetTags
+          ? `全 ${deletedCount} 件のデータとカスタムタグを削除・初期化しました`
+          : `全 ${deletedCount} 件のデータを一括削除しました`
+      );
+    }
+
     function openMigrationModal() { updateMissingPosterCount(); document.getElementById('migration-modal').classList.remove('hidden'); }
     function closeMigrationModal() { document.getElementById('migration-modal').classList.add('hidden'); }
     function updateMissingPosterCount() {
       document.getElementById('missing-poster-count').textContent = movies.filter((m) => !m.posterUrl || !parseRuntimeMinutes(m.runtime)).length;
+      const totalEl = document.getElementById('migration-total-count');
+      if (totalEl) totalEl.textContent = movies.length;
     }
 
     function handleMigrationFile(e) {
